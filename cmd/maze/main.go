@@ -27,7 +27,7 @@ var (
 )
 
 func main() {
-	a := app.New()
+	a := app.NewWithID("school21.maze")
 	w := a.NewWindow("Maze")
 
 	field := container.NewWithoutLayout()
