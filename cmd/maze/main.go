@@ -68,8 +68,8 @@ func main() {
 			show(m)
 		}, w)
 		d.SetFilter(storage.NewExtensionFileFilter([]string{".txt"}))
-		d.Resize(fyne.NewSize(700, 500))
 		d.Show()
+		d.Resize(fyne.NewSize(700, 500)) // Only valid after Show.
 	})
 
 	w.SetContent(container.NewBorder(nil, container.NewHBox(load, status), nil, nil,
