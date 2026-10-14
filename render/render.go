@@ -1,18 +1,11 @@
-// Package render computes the geometry used to draw a maze on a square field.
 package render
 
 import "maze/maze"
 
-// Rect is an axis-aligned rectangle in field coordinates.
 type Rect struct {
 	X, Y, W, H float32
 }
 
-// Walls returns the wall rectangles of m scaled to fill a size x size field.
-//
-// Each wall is a rectangle of the given width centered on a cell edge and
-// extended by half a width at both ends, so that corners join. The outer
-// border is kept entirely inside the field.
 func Walls(m *maze.Maze, size, width float32) []Rect {
 	hw := width / 2
 	cw := size / float32(m.Cols)

@@ -1,41 +1,30 @@
-GO      ?= go
-PREFIX  ?= $(HOME)/maze-install
-BUILD   := build
-LDFLAGS := $(if $(filter Windows_NT,$(OS)),-H=windowsgui,)
-EXT     := $(if $(filter Windows_NT,$(OS)),.exe,)
-BIN     := $(BUILD)/maze$(EXT)
-DOCS    := $(BUILD)/doc
-DIST    := maze-1.0
+PREFIX ?= $(HOME)/maze-install
 
 .PHONY: all install uninstall clean dvi dist tests
 
-all: $(BIN)
+all:
+	go build -o build/ ./cmd/maze
 
-$(BIN):
-	$(GO) build -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/maze
-
-# Install into $(PREFIX)/bin; override with: make install PREFIX=/any/dir
 install: all
 	mkdir -p $(PREFIX)/bin
-	cp $(BIN) $(PREFIX)/bin/
+	cp build/maze* $(PREFIX)/bin/
 
 uninstall:
-	rm -f $(PREFIX)/bin/maze$(EXT)
+	rm -f $(PREFIX)/bin/maze $(PREFIX)/bin/maze.exe
 
 clean:
-	rm -rf $(BUILD) $(DIST).tar.gz coverage.out
+	rm -rf build maze-1.0.tar.gz
 
-# Documentation generated from the Go doc comments.
 dvi:
-	mkdir -p $(DOCS)
-	$(GO) doc -all ./maze > $(DOCS)/maze.txt
-	$(GO) doc -all ./render > $(DOCS)/render.txt
+	mkdir -p build/doc
+	go doc -all ./maze > build/doc/maze.txt
+	go doc -all ./render > build/doc/render.txt
 
 dist:
-	rm -rf $(BUILD)/$(DIST)
-	mkdir -p $(BUILD)/$(DIST)
-	cp -r cmd maze render go.mod go.sum Makefile $(BUILD)/$(DIST)/
-	tar -czf $(DIST).tar.gz -C $(BUILD) $(DIST)
+	rm -rf build/maze-1.0
+	mkdir -p build/maze-1.0
+	cp -r cmd maze render go.mod go.sum Makefile build/maze-1.0/
+	tar -czf maze-1.0.tar.gz -C build maze-1.0
 
 tests:
-	$(GO) test -cover ./...
+	go test -cover ./...

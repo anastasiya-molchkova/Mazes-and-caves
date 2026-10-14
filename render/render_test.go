@@ -22,13 +22,12 @@ func TestWallsEmptyMaze(t *testing.T) {
 
 func TestWallsInnerAndFill(t *testing.T) {
 	m, _ := maze.New(2, 4)
-	m.Right[0][0] = true // Vertical wall between columns 0 and 1, row 0.
-	m.Down[0][3] = true  // Horizontal wall under column 3, row 0.
+	m.Right[0][0] = true
+	m.Down[0][3] = true
 	got := Walls(m, 100, 2)
 	if len(got) != 6 {
 		t.Fatalf("got %d walls, want 6", len(got))
 	}
-	// Cells are 25 wide and 50 tall.
 	if want := (Rect{24, -1, 2, 52}); got[4] != want {
 		t.Errorf("vertical wall = %+v, want %+v", got[4], want)
 	}

@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	fieldSize = 500 // Side of the square maze field, in pixels.
+	fieldSize = 500
 	wallWidth = 2
 )
 
@@ -32,7 +32,6 @@ func main() {
 
 	field := container.NewWithoutLayout()
 	status := widget.NewLabel("")
-	// show redraws the field; a nil maze leaves it empty.
 	show := func(m *maze.Maze) {
 		bg := canvas.NewRectangle(fieldColor)
 		bg.Resize(fyne.NewSize(fieldSize, fieldSize))
@@ -55,7 +54,7 @@ func main() {
 				status.SetText("Error: " + err.Error())
 				return
 			}
-			if f == nil { // Dialog cancelled.
+			if f == nil {
 				return
 			}
 			defer f.Close()
@@ -69,7 +68,7 @@ func main() {
 		}, w)
 		d.SetFilter(storage.NewExtensionFileFilter([]string{".txt"}))
 		d.Show()
-		d.Resize(fyne.NewSize(700, 500)) // Only valid after Show.
+		d.Resize(fyne.NewSize(700, 500))
 	})
 
 	w.SetContent(container.NewBorder(nil, container.NewHBox(load, status), nil, nil,

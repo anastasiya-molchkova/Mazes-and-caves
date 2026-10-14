@@ -1,4 +1,3 @@
-// Package maze implements the thin-walled maze model and its file format.
 package maze
 
 import (
@@ -8,22 +7,14 @@ import (
 	"os"
 )
 
-// MaxSize is the maximum number of rows and columns of a maze.
 const MaxSize = 50
 
-// Maze is a rows x cols table of cells separated by thin walls.
-//
-// Right[r][c] reports a wall to the right of cell (r, c); Down[r][c] reports
-// a wall below it. The outer border is always walled, as it is in the file
-// format, where the last column of Right and the last row of Down are ones.
 type Maze struct {
 	Rows, Cols int
 	Right      [][]bool
 	Down       [][]bool
 }
 
-// New returns a maze of the given size with all inner walls absent and the
-// outer border present.
 func New(rows, cols int) (*Maze, error) {
 	if err := checkSize(rows, cols); err != nil {
 		return nil, err
@@ -38,8 +29,6 @@ func New(rows, cols int) (*Maze, error) {
 	return m, nil
 }
 
-// Parse reads a maze in the project file format: "rows cols", the matrix of
-// walls to the right of each cell, then the matrix of walls below each cell.
 func Parse(r io.Reader) (*Maze, error) {
 	var rows, cols int
 	if _, err := fmt.Fscan(r, &rows, &cols); err != nil {
@@ -70,7 +59,6 @@ func Parse(r io.Reader) (*Maze, error) {
 	return m, nil
 }
 
-// Load reads a maze from the named file.
 func Load(path string) (*Maze, error) {
 	f, err := os.Open(path)
 	if err != nil {
