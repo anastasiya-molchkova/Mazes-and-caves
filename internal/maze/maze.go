@@ -15,20 +15,6 @@ type Maze struct {
 	Down       [][]bool
 }
 
-func New(rows, cols int) (*Maze, error) {
-	if err := checkSize(rows, cols); err != nil {
-		return nil, err
-	}
-	m := &Maze{Rows: rows, Cols: cols, Right: newGrid(rows, cols), Down: newGrid(rows, cols)}
-	for r := 0; r < rows; r++ {
-		m.Right[r][cols-1] = true
-	}
-	for c := 0; c < cols; c++ {
-		m.Down[rows-1][c] = true
-	}
-	return m, nil
-}
-
 func Parse(r io.Reader) (*Maze, error) {
 	var rows, cols int
 	if _, err := fmt.Fscan(r, &rows, &cols); err != nil {

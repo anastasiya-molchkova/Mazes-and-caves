@@ -1,6 +1,8 @@
 package render
 
-import "maze/maze"
+import (
+	"maze/internal/maze"
+)
 
 type Rect struct {
 	X, Y, W, H float32

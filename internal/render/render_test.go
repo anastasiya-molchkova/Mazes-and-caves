@@ -1,13 +1,12 @@
 package render
 
 import (
+	"maze/internal/generator"
 	"testing"
-
-	"maze/maze"
 )
 
 func TestWallsEmptyMaze(t *testing.T) {
-	m, err := maze.New(2, 2)
+	m, err := generator.New(2, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,7 +20,7 @@ func TestWallsEmptyMaze(t *testing.T) {
 }
 
 func TestWallsInnerAndFill(t *testing.T) {
-	m, _ := maze.New(2, 4)
+	m, _ := generator.New(2, 4)
 	m.Right[0][0] = true
 	m.Down[0][3] = true
 	got := Walls(m, 100, 2)

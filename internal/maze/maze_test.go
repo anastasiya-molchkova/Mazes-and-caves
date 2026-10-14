@@ -63,16 +63,3 @@ func TestLoad(t *testing.T) {
 		t.Error("expected error for missing file")
 	}
 }
-
-func TestNew(t *testing.T) {
-	m, err := New(2, 3)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !m.Right[0][2] || !m.Right[1][2] || !m.Down[1][0] || !m.Down[1][2] || m.Right[0][0] || m.Down[0][0] {
-		t.Errorf("unexpected walls: right=%v down=%v", m.Right, m.Down)
-	}
-	if _, err := New(0, 1); err == nil {
-		t.Error("expected error for zero size")
-	}
-}

@@ -17,13 +17,15 @@ clean:
 
 dvi:
 	mkdir -p build/doc
-	go doc -all ./maze > build/doc/maze.txt
-	go doc -all ./render > build/doc/render.txt
+	go doc -all ./internal/maze > build/doc/maze.txt
+	go doc -all ./internal/render > build/doc/render.txt
+	go doc -all ./internal/generator > build/doc/generator.txt
+	go doc -all ./internal/ui > build/doc/ui.txt
 
 dist:
 	rm -rf build/maze-1.0
 	mkdir -p build/maze-1.0
-	cp -r cmd maze render go.mod go.sum Makefile build/maze-1.0/
+	cp -r cmd internal go.mod go.sum Makefile build/maze-1.0/
 	tar -czf maze-1.0.tar.gz -C build maze-1.0
 
 tests:
