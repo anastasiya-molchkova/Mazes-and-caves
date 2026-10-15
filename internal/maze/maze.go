@@ -1,3 +1,4 @@
+// package maze is the main linking part of the project, defines the Maze type.
 package maze
 
 import (
@@ -7,14 +8,20 @@ import (
 	"os"
 )
 
+// const MaxSize is the maximum number of rows or columns in a maze.
 const MaxSize = 50
 
+// Maze represents a grid of cells and the walls between them.
+//
+// Right[r][c] indicates whether cell (r, c) has a right wall.
+// Down[r][c] indicates whether cell (r, c) has a bottom wall.
 type Maze struct {
 	Rows, Cols int
 	Right      [][]bool
 	Down       [][]bool
 }
 
+// Parse reads a maze from io.Reader and validates its dimensions and wall matrices.
 func Parse(r io.Reader) (*Maze, error) {
 	var rows, cols int
 	if _, err := fmt.Fscan(r, &rows, &cols); err != nil {
@@ -41,10 +48,14 @@ func Parse(r io.Reader) (*Maze, error) {
 	var extra int
 	if _, err := fmt.Fscan(r, &extra); err == nil {
 		return nil, errors.New("maze: unexpected data after the matrices")
+	} else if !errors.Is(err, io.EOF) {
+		return nil, fmt.Errorf("maze: reading trailing data: %w", err)
 	}
+
 	return m, nil
 }
 
+// Load opens the file at path and parses its contents as a maze.
 func Load(path string) (*Maze, error) {
 	f, err := os.Open(path)
 	if err != nil {

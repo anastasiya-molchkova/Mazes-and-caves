@@ -1,3 +1,4 @@
+// Package generator is implemented as a separate block to generate new maze.
 package generator
 
 import (
@@ -6,6 +7,8 @@ import (
 	"maze/internal/maze"
 )
 
+// New creates an empty maze with the specified dimensions and outer walls.
+// It returns an error if either dimension is outside the supported range.
 func New(rows, cols int) (*maze.Maze, error) {
 	if rows < 1 || cols < 1 || rows > maze.MaxSize || cols > maze.MaxSize {
 		return nil, fmt.Errorf("generator: size %dx%d is outside 1..%d", rows, cols, maze.MaxSize)

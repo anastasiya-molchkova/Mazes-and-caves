@@ -1,9 +1,22 @@
+UNAME := $(shell uname -s)
+IS_WSL := $(shell grep -qi microsoft /proc/version && echo "WSL" || echo "Linux")
+
 PREFIX ?= $(HOME)/maze-install
+XENV = 
+EXT = 
+
+# Если мы компилируем внутри WSL (или просто на Linux для Windows)
+ifeq ($(IS_WSL), WSL)
+    # Настраиваем переменные окружения Go для сборки под Windows (64-бит)
+    XENV += GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc
+    EXT = .exe
+endif
 
 .PHONY: all install uninstall clean dvi dist tests
 
+# Применяем переменные окружения XENV и расширение EXT к сборке
 all:
-	go build -o build/ ./cmd/maze
+	$(XENV) go build -o build/maze$(EXT) ./cmd/maze
 
 install: all
 	mkdir -p $(PREFIX)/bin
@@ -17,10 +30,11 @@ clean:
 
 dvi:
 	mkdir -p build/doc
-	go doc -all ./internal/maze > build/doc/maze.txt
-	go doc -all ./internal/render > build/doc/render.txt
-	go doc -all ./internal/generator > build/doc/generator.txt
-	go doc -all ./internal/ui > build/doc/ui.txt
+	echo "=== ДОКУМЕНТАЦИЯ К ПРОЕКТУ ===" > build/doc/maze_project.txt
+	go doc -all ./internal/maze >> build/doc/maze_project.txt
+	go doc -all ./internal/render >> build/doc/maze_project.txt
+	go doc -all ./internal/generator >> build/doc/maze_project.txt
+	go doc -all ./internal/ui >> build/doc/maze_project.txt
 
 dist:
 	rm -rf build/maze-1.0

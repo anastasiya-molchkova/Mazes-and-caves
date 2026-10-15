@@ -1,3 +1,4 @@
+// Package ui provides the graphical user interface for the Maze application.
 package ui
 
 import (
@@ -24,6 +25,7 @@ var (
 	wallColor  = color.Black
 )
 
+// Run creates and displays the Maze application window.
 func Run() {
 	a := app.NewWithID("school21.maze")
 	w := a.NewWindow("Maze")
@@ -38,7 +40,7 @@ func Run() {
 	w.ShowAndRun()
 }
 
-// Логика отрисовки
+// newField - logic of a drawing field
 func newField() (*fyne.Container, func(*maze.Maze)) {
 	field := container.NewWithoutLayout()
 	show := func(m *maze.Maze) {
@@ -59,7 +61,7 @@ func newField() (*fyne.Container, func(*maze.Maze)) {
 	return field, show
 }
 
-// Кнопка загрузки "Load maze"
+// newLoadButton - button "Load maze" logic
 func newLoadButton(w fyne.Window, status *widget.Label, show func(*maze.Maze)) *widget.Button {
 	return widget.NewButton("Load maze", func() {
 		d := dialog.NewFileOpen(func(f fyne.URIReadCloser, err error) {
