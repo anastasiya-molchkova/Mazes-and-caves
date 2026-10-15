@@ -30,7 +30,7 @@ clean:
 
 dvi:
 	mkdir -p build/doc
-	echo "=== ДОКУМЕНТАЦИЯ К ПРОЕКТУ ===" > build/doc/maze_project.txt
+	echo "=== PROJECT DOCUMENTATION ===" > build/doc/maze_project.txt
 	go doc -all ./internal/maze >> build/doc/maze_project.txt
 	go doc -all ./internal/render >> build/doc/maze_project.txt
 	go doc -all ./internal/generator >> build/doc/maze_project.txt
