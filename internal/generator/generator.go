@@ -35,38 +35,38 @@ func newGrid(rows, cols int) [][]bool {
 
 // GenerateIdealMaze generates ideal maze by Eller algorithm
 // "ideal" means without loops and isolated areas where there is only one way between two random points
-// M and N parameters are potential maze sizes
+// gets M and N parameters as potential maze sizes
 func GenerateIdealMaze(M int, N int) (*maze.Maze, error) {
 
 	maze, err := New(M, N)
 	if err != nil {
 		return nil, err
 	}
-	if M == 1 {
+	if M == 1 || N == 1 {
 		return maze, nil
 	}
 
 	rowSets := make([]int, N) // множества для текущей строки
-	firstRowCreation(rowSets)
+	firstRowSets(rowSets)
+	uniqSetCount := N + 1
 
-	const noSet = 0
-	uniqSetCount := N
 	for row := 0; row < M-1; row++ {
-		makeRowBySets(N, rowSets, maze.Right[row], maze.Down[row])
-		// тут будет переделка множеств для следующей строки - уникальные номера для тех, что под стеной
+		makeWallsBySets(N, rowSets, maze.Right[row], maze.Down[row])
+		nextRowSets(rowSets, maze.Down[row], &uniqSetCount)
 	}
-	// тут будет особая логика для последней строки (оставляем только вертикальные стенки между одинаковыми множествами)
+	lastRowWalls(N, rowSets, maze.Right[M-1])
+	return maze, nil
 }
 
-// by Eller algorithm, the first row is fullfilled by unique sets
-func firstRowCreation(sets []int, rowV []bool, rowH []bool) {
+// первая строка заполняется уникальными множествами
+func firstRowSets(sets []int) {
 	for i := range sets {
 		sets[i] = i + 1
 	}
-	makeRowBySets(len(sets), sets, rowV, rowH)
 }
 
-func makeRowBySets(N int, sets []int, rightWalls []bool, bottomWalls []bool) {
+// расставляет стенки для всех ячеек строки исходя из множеств для них
+func makeWallsBySets(N int, sets []int, rightWalls []bool, bottomWalls []bool) {
 	// сперва расставляем стенки справа и снизу случайным образом
 	for i := 0; i < N; i++ {
 		if rand.IntN(2) == 1 {
@@ -90,7 +90,7 @@ func makeRowBySets(N int, sets []int, rightWalls []bool, bottomWalls []bool) {
 		}
 	}
 	// добавляем проходы вниз, если для каких-то множеств их нет
-	correctBottomWalls(N, sets, bottomWalls)
+	correctBottomWalls(sets, bottomWalls)
 }
 
 // объединение двух множеств для ячеек всей строки
@@ -102,29 +102,57 @@ func mergeSets(firstSet int, secondSet int, sets []int) {
 	}
 }
 
-func correctBottomWalls(N int, sets []int, bottomWalls []bool) {
-	// проверяем, что для ячеек каждого множества есть хоть один проход вниз
-	blockedSets := make(map[int]int) // мапа множеств без проходов вниз, значение - количество ячеек этого множества
-	for _, set := range sets {
-		blockedSets[set]++
-	}
-	for i := 0; i < N; i++ {
-		if bottomWalls[i] == false {
-			delete(blockedSets, sets[i])
+// проверяет и гарантирует, что для ячеек каждого множества есть хоть один проход вниз
+func correctBottomWalls(sets []int, bottomWalls []bool) {
+	// создадим мапу множеств без проходов вниз, значение - количество ячеек этого множества
+	blockedSets := make(map[int]int, len(sets))
+	for i, set := range sets {
+		if bottomWalls[i] == true {
+			// заполняем количество ячеек без прохода для каждого множества
+			blockedSets[set]++
 		}
 	}
-	// открываем проход для произвольной ячейки
+	// если проход вниз есть (т е стены нет) - удаляем из мапы
+	for i, set := range sets {
+		if bottomWalls[i] == false {
+			delete(blockedSets, set)
+		}
+	}
+	// для заблокированных множеств открываем проход для произвольной ячейки
 	for set, count := range blockedSets {
 		randomIndex := rand.IntN(count) + 1
 		counter := 0
-		for i := 0; i < N; i++ {
+		// ищем ячейку с этим порядковым номером
+		for i := range sets {
 			if sets[i] == set {
 				counter++
 			}
 			if counter == randomIndex {
+				// убираем стенку и переходим к следующему множеству
 				bottomWalls[i] = false
 				break
 			}
+		}
+	}
+}
+
+// изменяет множества для очередной строки, присваивая ячейкам под стенкой уникальные номера
+func nextRowSets(sets []int, bottomWalls []bool, uniqSetCount *int) {
+	for i := range sets {
+		if bottomWalls[i] == true {
+			sets[i] = *uniqSetCount
+			*uniqSetCount++
+		}
+	}
+}
+
+// для последней строки оставляем только перегородки между одинаковыми множествами
+func lastRowWalls(N int, sets []int, rightWalls []bool) {
+	for i := 0; i < N-1; i++ {
+		if sets[i] != sets[i+1] {
+			mergeSets(sets[i], sets[i+1], sets)
+		} else {
+			rightWalls[i] = true
 		}
 	}
 }
