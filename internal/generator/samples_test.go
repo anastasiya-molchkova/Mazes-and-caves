@@ -1,4 +1,4 @@
-package maze
+package generator
 
 import (
 	"path/filepath"

@@ -3,6 +3,7 @@ package ui
 
 import (
 	"image/color"
+	"maze/internal/generator"
 	"maze/internal/maze"
 	"maze/internal/render"
 
@@ -73,7 +74,7 @@ func newLoadButton(w fyne.Window, status *widget.Label, show func(*maze.Maze)) *
 				return
 			}
 			defer f.Close()
-			m, err := maze.Parse(f)
+			m, err := generator.Parse(f)
 			if err != nil {
 				status.SetText("Error: " + err.Error())
 				return

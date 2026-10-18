@@ -2,7 +2,6 @@
 package generator
 
 import (
-	"fmt"
 	"math/rand/v2"
 	"maze/internal/maze"
 )
@@ -10,16 +9,17 @@ import (
 // New creates an empty maze with the specified dimensions and outer walls.
 // It returns an error if either dimension is outside the supported range.
 func New(rows, cols int) (*maze.Maze, error) {
-	// check for sizes
-	if rows < 1 || cols < 1 || rows > maze.MaxSize || cols > maze.MaxSize {
-		return nil, fmt.Errorf("generator: size %dx%d is outside 1..%d", rows, cols, maze.MaxSize)
+
+	err := maze.CheckSizes(rows, cols)
+	if err != nil {
+		return nil, err
 	}
 
 	m := &maze.Maze{Rows: rows, Cols: cols, Right: newGrid(rows, cols), Down: newGrid(rows, cols)}
-	for r := 0; r < rows; r++ {
+	for r := range rows {
 		m.Right[r][cols-1] = true
 	}
-	for c := 0; c < cols; c++ {
+	for c := range cols {
 		m.Down[rows-1][c] = true
 	}
 	return m, nil
@@ -34,16 +34,16 @@ func newGrid(rows, cols int) [][]bool {
 }
 
 // GenerateIdealMaze generates ideal maze by Eller algorithm
-// "ideal" means without loops and isolated areas where there is only one way between two random points
+// "ideal" means without cycles and isolated blocked areas where there is only one way between two any random cells
 // gets M and N parameters as potential maze sizes
 func GenerateIdealMaze(M int, N int) (*maze.Maze, error) {
 
-	maze, err := New(M, N)
+	mazeIdeal, err := New(M, N)
 	if err != nil {
 		return nil, err
 	}
 	if M == 1 || N == 1 {
-		return maze, nil
+		return mazeIdeal, nil
 	}
 
 	rowSets := make([]int, N) // множества для текущей строки
@@ -51,11 +51,11 @@ func GenerateIdealMaze(M int, N int) (*maze.Maze, error) {
 	uniqSetCount := N + 1
 
 	for row := 0; row < M-1; row++ {
-		makeWallsBySets(N, rowSets, maze.Right[row], maze.Down[row])
-		nextRowSets(rowSets, maze.Down[row], &uniqSetCount)
+		makeWallsBySets(N, rowSets, mazeIdeal.Right[row], mazeIdeal.Down[row])
+		nextRowSets(rowSets, mazeIdeal.Down[row], &uniqSetCount)
 	}
-	lastRowWalls(N, rowSets, maze.Right[M-1])
-	return maze, nil
+	lastRowWalls(N, rowSets, mazeIdeal.Right[M-1])
+	return mazeIdeal, nil
 }
 
 // первая строка заполняется уникальными множествами
@@ -68,7 +68,7 @@ func firstRowSets(sets []int) {
 // расставляет стенки для всех ячеек строки исходя из множеств для них
 func makeWallsBySets(N int, sets []int, rightWalls []bool, bottomWalls []bool) {
 	// сперва расставляем стенки справа и снизу случайным образом
-	for i := 0; i < N; i++ {
+	for i := range N {
 		if rand.IntN(2) == 1 {
 			rightWalls[i] = true
 		}
@@ -79,7 +79,7 @@ func makeWallsBySets(N int, sets []int, rightWalls []bool, bottomWalls []bool) {
 	rightWalls[N-1] = true
 
 	// разбираемся с вертикальными (правыми) перегородками
-	for i := 0; i < N-1; i++ {
+	for i := range N - 1 {
 		// если две соседних ячейки из одного множества, ставим стенку во избежании создания циклов
 		if sets[i] == sets[i+1] && rightWalls[i] == false {
 			rightWalls[i] = true
@@ -141,18 +141,35 @@ func nextRowSets(sets []int, bottomWalls []bool, uniqSetCount *int) {
 	for i := range sets {
 		if bottomWalls[i] == true {
 			sets[i] = *uniqSetCount
-			*uniqSetCount++
+			(*uniqSetCount)++
 		}
 	}
 }
 
 // для последней строки оставляем только перегородки между одинаковыми множествами
 func lastRowWalls(N int, sets []int, rightWalls []bool) {
-	for i := 0; i < N-1; i++ {
+	// сперва расставляем стенки справа случайным образом
+	for i := range N - 1 {
+		if rand.IntN(2) == 1 {
+			rightWalls[i] = true
+		}
+	}
+	// делаем с вертикальными стенами то же, что и для предыдущих строк
+	for i := range N - 1 {
+		// если две соседних ячейки из одного множества, ставим стенку во избежании создания циклов
+		if sets[i] == sets[i+1] && rightWalls[i] == false {
+			rightWalls[i] = true
+		}
+		// если множества разные, но стенки нет - объединяем множества
+		if sets[i] != sets[i+1] && rightWalls[i] == false {
+			mergeSets(sets[i], sets[i+1], sets)
+		}
+	}
+	// и второй проход - для последней строки
+	for i := range N - 1 {
 		if sets[i] != sets[i+1] {
 			mergeSets(sets[i], sets[i+1], sets)
-		} else {
-			rightWalls[i] = true
+			rightWalls[i] = false
 		}
 	}
 }
