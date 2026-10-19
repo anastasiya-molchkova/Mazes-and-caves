@@ -1,23 +1,25 @@
-package generator
+package load
 
 import (
 	"errors"
 	"fmt"
 	"io"
-	"maze/internal/maze"
+
+	"maze/internal/creation/generator"
+	model "maze/internal/model"
 	"os"
 )
 
 // Parse reads a maze from io.Reader and validates its dimensions and wall matrices.
-func Parse(r io.Reader) (*maze.Maze, error) {
+func Parse(r io.Reader) (*model.Maze, error) {
 	var rows, cols int
 	if _, err := fmt.Fscan(r, &rows, &cols); err != nil {
 		return nil, fmt.Errorf("maze: reading size: %w", err)
 	}
-	if err := maze.CheckSizes(rows, cols); err != nil {
+	if err := model.CheckSizes(rows, cols); err != nil {
 		return nil, err
 	}
-	m := &maze.Maze{Rows: rows, Cols: cols, Right: newGrid(rows, cols), Down: newGrid(rows, cols)}
+	m := &model.Maze{Rows: rows, Cols: cols, Right: generator.NewGrid(rows, cols), Down: generator.NewGrid(rows, cols)}
 	for i, grid := range [][][]bool{m.Right, m.Down} {
 		for row := 0; row < rows; row++ {
 			for col := 0; col < cols; col++ {
@@ -43,7 +45,7 @@ func Parse(r io.Reader) (*maze.Maze, error) {
 }
 
 // Load opens the file at path and parses its contents as a maze.
-func Load(path string) (*maze.Maze, error) {
+func Load(path string) (*model.Maze, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err

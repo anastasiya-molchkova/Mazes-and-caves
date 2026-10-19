@@ -1,11 +1,15 @@
 package render
 
 import (
-	"maze/internal/generator"
+	generator "maze/internal/creation/generator"
 	"testing"
+
+	"fyne.io/fyne/v2/test" // Импортируем тестовый пакет Fyne
 )
 
 func TestWallsEmptyMaze(t *testing.T) {
+	testApp := test.NewApp()
+	defer testApp.Quit()
 	m, err := generator.New(2, 2)
 	if err != nil {
 		t.Fatal(err)
@@ -20,6 +24,8 @@ func TestWallsEmptyMaze(t *testing.T) {
 }
 
 func TestWallsInnerAndFill(t *testing.T) {
+	testApp := test.NewApp()
+	defer testApp.Quit()
 	m, _ := generator.New(2, 4)
 	m.Right[0][0] = true
 	m.Down[0][3] = true

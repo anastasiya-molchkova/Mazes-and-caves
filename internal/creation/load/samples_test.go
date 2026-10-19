@@ -1,12 +1,16 @@
-package generator
+package load
 
 import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"fyne.io/fyne/v2/test" // Импортируем тестовый пакет Fyne
 )
 
 func TestSamples(t *testing.T) {
+	testApp := test.NewApp()
+	defer testApp.Quit()
 	files, _ := filepath.Glob("../../data-samples/*.txt")
 	if len(files) == 0 {
 		t.Skip("no samples")

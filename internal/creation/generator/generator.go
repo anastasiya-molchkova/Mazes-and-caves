@@ -3,19 +3,19 @@ package generator
 
 import (
 	"math/rand/v2"
-	"maze/internal/maze"
+	model "maze/internal/model"
 )
 
 // New creates an empty maze with the specified dimensions and outer walls.
 // It returns an error if either dimension is outside the supported range.
-func New(rows, cols int) (*maze.Maze, error) {
+func New(rows, cols int) (*model.Maze, error) {
 
-	err := maze.CheckSizes(rows, cols)
+	err := model.CheckSizes(rows, cols)
 	if err != nil {
 		return nil, err
 	}
 
-	m := &maze.Maze{Rows: rows, Cols: cols, Right: newGrid(rows, cols), Down: newGrid(rows, cols)}
+	m := &model.Maze{Rows: rows, Cols: cols, Right: NewGrid(rows, cols), Down: NewGrid(rows, cols)}
 	for r := range rows {
 		m.Right[r][cols-1] = true
 	}
@@ -25,7 +25,7 @@ func New(rows, cols int) (*maze.Maze, error) {
 	return m, nil
 }
 
-func newGrid(rows, cols int) [][]bool {
+func NewGrid(rows, cols int) [][]bool {
 	g := make([][]bool, rows)
 	for i := range g {
 		g[i] = make([]bool, cols)
@@ -36,7 +36,7 @@ func newGrid(rows, cols int) [][]bool {
 // GenerateIdealMaze generates ideal maze by Eller algorithm
 // "ideal" means without cycles and isolated blocked areas where there is only one way between two any random cells
 // gets M and N parameters as potential maze sizes
-func GenerateIdealMaze(M int, N int) (*maze.Maze, error) {
+func GenerateIdealMaze(M int, N int) (*model.Maze, error) {
 
 	mazeIdeal, err := New(M, N)
 	if err != nil {

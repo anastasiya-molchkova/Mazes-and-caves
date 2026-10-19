@@ -1,8 +1,14 @@
 package generator
 
-import "testing"
+import (
+	"testing"
+
+	"fyne.io/fyne/v2/test" // Импортируем тестовый пакет Fyne
+)
 
 func TestNew(t *testing.T) {
+	testApp := test.NewApp()
+	defer testApp.Quit()
 	m, err := New(2, 3)
 	if err != nil {
 		t.Fatal(err)
@@ -16,6 +22,8 @@ func TestNew(t *testing.T) {
 }
 
 func TestNewInvalidSize(t *testing.T) {
+	testApp := test.NewApp()
+	defer testApp.Quit()
 	for _, s := range [][2]int{{0, 1}, {1, 0}, {51, 1}, {1, 51}, {-1, 5}} {
 		if _, err := New(s[0], s[1]); err == nil {
 			t.Errorf("New(%d, %d): expected error", s[0], s[1])

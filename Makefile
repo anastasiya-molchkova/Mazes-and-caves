@@ -31,10 +31,11 @@ clean:
 dvi:
 	mkdir -p build/doc
 	echo "=== PROJECT DOCUMENTATION ===" > build/doc/maze_project.txt
-	go doc -all ./internal/maze >> build/doc/maze_project.txt
-	go doc -all ./internal/render >> build/doc/maze_project.txt
-	go doc -all ./internal/generator >> build/doc/maze_project.txt
-	go doc -all ./internal/ui >> build/doc/maze_project.txt
+	go doc -all ./internal/model >> build/doc/maze_project.txt
+	go doc -all ./internal/creation/generator >> build/doc/maze_project.txt
+	go doc -all ./internal/creation/load >> build/doc/maze_project.txt
+	go doc -all ./internal/visual/render >> build/doc/maze_project.txt
+	go doc -all ./internal/visual/ui >> build/doc/maze_project.txt
 
 dist:
 	rm -rf build/maze-1.0
@@ -43,4 +44,4 @@ dist:
 	tar -czf maze-1.0.tar.gz -C build maze-1.0
 
 tests:
-	go test -cover ./...
+	$(XENV) go test -cover ./...

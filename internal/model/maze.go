@@ -1,5 +1,5 @@
 // package maze is the main linking part of the project, defines the Maze type.
-package maze
+package model
 
 import (
 	"fmt"

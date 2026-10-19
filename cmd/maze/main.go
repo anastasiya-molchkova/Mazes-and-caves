@@ -2,7 +2,7 @@
 package main
 
 import (
-	"maze/internal/ui"
+	"maze/internal/visual/ui"
 )
 
 func main() {

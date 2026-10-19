@@ -1,10 +1,12 @@
-package generator
+package load
 
 import (
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"fyne.io/fyne/v2/test" // Импортируем тестовый пакет Fyne
 )
 
 const sample = `4 4
@@ -20,6 +22,8 @@ const sample = `4 4
 `
 
 func TestParse(t *testing.T) {
+	testApp := test.NewApp()
+	defer testApp.Quit()
 	m, err := Parse(strings.NewReader(sample))
 	if err != nil {
 		t.Fatal(err)
@@ -33,6 +37,8 @@ func TestParse(t *testing.T) {
 }
 
 func TestParseErrors(t *testing.T) {
+	testApp := test.NewApp()
+	defer testApp.Quit()
 	tests := map[string]string{
 		"empty":        "",
 		"zero size":    "0 3\n",
@@ -52,6 +58,8 @@ func TestParseErrors(t *testing.T) {
 }
 
 func TestLoad(t *testing.T) {
+	testApp := test.NewApp()
+	defer testApp.Quit()
 	path := filepath.Join(t.TempDir(), "m.txt")
 	if err := os.WriteFile(path, []byte(sample), 0o644); err != nil {
 		t.Fatal(err)
