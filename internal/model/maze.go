@@ -1,4 +1,4 @@
-// package maze is the main linking part of the project, defines the Maze type.
+// package model defines the Maze type and checks maze dimensions.
 package model
 
 import (
