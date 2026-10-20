@@ -173,3 +173,27 @@ func lastRowWalls(N int, sets []int, rightWalls []bool) {
 		}
 	}
 }
+
+// GenerateRandomMaze generates fully random maze.
+func GenerateRandomMaze(M int, N int) (*model.Maze, error) {
+
+	randMaze, err := New(M, N)
+	if err != nil {
+		return nil, err
+	}
+	if M == 1 || N == 1 {
+		return randMaze, nil
+	}
+
+	for row := range M {
+		for col := range N {
+			if col < N-1 && rand.IntN(2) == 1 {
+				randMaze.Right[row][col] = true
+			}
+			if row < M-1 && rand.IntN(2) == 1 {
+				randMaze.Down[row][col] = true
+			}
+		}
+	}
+	return randMaze, nil
+}

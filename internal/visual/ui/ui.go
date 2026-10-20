@@ -156,7 +156,7 @@ func newCommandBoard(w fyne.Window, status *widget.Label, state *mazeState,
 	entrySize := fyne.NewSize(30, 40)
 
 	generate := newGenerateButton(status, state, rowsEntry, colsEntry)
-	random := newRandomButton()
+	random := newRandomButton(status, state, rowsEntry, colsEntry)
 	loadMaze := newLoadButton(w, status, state)
 	save := newSaveButton()
 	solve := newSolveButton(status)
@@ -230,16 +230,35 @@ func newStatusBoard(status *widget.Label) *fyne.Container {
 }
 
 // newRandomButton creates the button for random maze generation.
-func newRandomButton() *widget.Button {
+func newRandomButton(status *widget.Label, state *mazeState, rowsEntry *widget.Entry, colsEntry *widget.Entry) *widget.Button {
 	return widget.NewButton("Generate random", func() {
-		// Add random maze generation here.
+		rows, err := strconv.Atoi(rowsEntry.Text)
+		if err != nil {
+			status.SetText("Incorrect vertical size, must be natural number")
+			return
+		}
+		cols, err := strconv.Atoi(colsEntry.Text)
+		if err != nil {
+			status.SetText("Incorrect horizontal size, must be natural number")
+			return
+		}
+
+		resMaze, err := generator.GenerateRandomMaze(rows, cols)
+		if err != nil {
+			status.SetText(err.Error())
+			return
+		}
+		state.currentMaze = resMaze
+		state.showMaze(resMaze)
+		state.saved = false
+		status.SetText("")
 	})
 }
 
 // newSaveButton creates the button for saving the displayed maze.
 func newSaveButton() *widget.Button {
 	return widget.NewButton("Save maze", func() {
-		//
+
 	})
 }
 
