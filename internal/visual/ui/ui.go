@@ -30,6 +30,12 @@ var (
 	wallColor  = color.Black
 )
 
+type mazeState struct {
+	currentMaze *model.Maze
+	showMaze    func(*model.Maze)
+	saved       bool
+}
+
 // Run creates and displays the Maze application window.
 func Run() {
 	a := app.NewWithID("school21.maze")
@@ -37,10 +43,15 @@ func Run() {
 
 	w := a.NewWindow("Maze")
 	field, show := newField()
+	state := &mazeState{
+		currentMaze: nil,
+		showMaze:    show,
+		saved:       false,
+	}
 	status := widget.NewLabel("")
 	rowsEntry, colsEntry := newSizeEntries()
 
-	commandBoard := newCommandBoard(w, status, show, rowsEntry, colsEntry)
+	commandBoard := newCommandBoard(w, status, state, rowsEntry, colsEntry)
 	content := newMainLayout(field, commandBoard, status)
 
 	w.SetContent(content)
@@ -71,7 +82,7 @@ func newField() (*fyne.Container, func(*model.Maze)) {
 }
 
 // newLoadButton - button "Load maze" logic
-func newLoadButton(w fyne.Window, status *widget.Label, show func(*model.Maze)) *widget.Button {
+func newLoadButton(w fyne.Window, status *widget.Label, state *mazeState) *widget.Button {
 	return widget.NewButton("Load maze", func() {
 		d := dialog.NewFileOpen(func(f fyne.URIReadCloser, err error) {
 			if err != nil {
@@ -88,7 +99,9 @@ func newLoadButton(w fyne.Window, status *widget.Label, show func(*model.Maze)) 
 				return
 			}
 			status.SetText("")
-			show(m)
+			state.currentMaze = m
+			state.showMaze(m)
+			state.saved = true
 		}, w)
 		d.SetFilter(storage.NewExtensionFileFilter([]string{".txt"}))
 		d.Show()
@@ -97,7 +110,7 @@ func newLoadButton(w fyne.Window, status *widget.Label, show func(*model.Maze)) 
 }
 
 // newGenerateButton - button "Generate maze" logic
-func newGenerateButton(status *widget.Label, show func(*model.Maze), rowsEntry *widget.Entry, colsEntry *widget.Entry) *widget.Button {
+func newGenerateButton(status *widget.Label, state *mazeState, rowsEntry *widget.Entry, colsEntry *widget.Entry) *widget.Button {
 	return widget.NewButton("Generate ideal", func() {
 		rows, err := strconv.Atoi(rowsEntry.Text)
 		if err != nil {
@@ -115,7 +128,9 @@ func newGenerateButton(status *widget.Label, show func(*model.Maze), rowsEntry *
 			status.SetText(err.Error())
 			return
 		}
-		show(resMaze)
+		state.currentMaze = resMaze
+		state.showMaze(resMaze)
+		state.saved = false
 		status.SetText("")
 	})
 }
@@ -134,15 +149,15 @@ func newSizeEntries() (*widget.Entry, *widget.Entry) {
 }
 
 // newCommandBoard creates the rows of controls above the maze.
-func newCommandBoard(w fyne.Window, status *widget.Label, show func(*model.Maze),
+func newCommandBoard(w fyne.Window, status *widget.Label, state *mazeState,
 	rowsEntry, colsEntry *widget.Entry,
 ) *fyne.Container {
 	buttonSize := fyne.NewSize(125, 40)
 	entrySize := fyne.NewSize(30, 40)
 
-	generate := newGenerateButton(status, show, rowsEntry, colsEntry)
+	generate := newGenerateButton(status, state, rowsEntry, colsEntry)
 	random := newRandomButton()
-	loadMaze := newLoadButton(w, status, show)
+	loadMaze := newLoadButton(w, status, state)
 	save := newSaveButton()
 	solve := newSolveButton(status)
 
