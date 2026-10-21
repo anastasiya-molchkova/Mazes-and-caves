@@ -28,6 +28,7 @@ const (
 var (
 	fieldColor = color.White
 	wallColor  = color.Black
+	pathColor  = color.RGBA{R: 0, G: 128, B: 0, A: 255} // зелёный
 )
 
 // Run creates and displays the Maze application window.
@@ -35,6 +36,9 @@ func Run() {
 	a := app.NewWithID("school21.maze")
 	a.Settings().SetTheme(theme.DarkTheme())
 	w := a.NewWindow("Maze")
+
+	var maze *model.Maze
+	getMaze := func() *model.Maze { return maze }
 
 	field, show := newField()
 	status := widget.NewLabel("")
@@ -47,11 +51,25 @@ func Run() {
 	colsEntry.SetText("25")
 	colsEntry.SetPlaceHolder("Colomns")
 
-	load := newLoadButton(w, status, show)
-	solve := widget.NewButton("Solve maze", func() {
-		status.SetText("Maze solving is not implemented yet")
+	//load := newLoadButton(w, status, show)
+	load := newLoadButton(w, status, func(m *model.Maze) {
+		maze = m
+		show(m, nil)
 	})
-	generate := newGenerateButton(status, show, rowsEntry, colsEntry)
+	// solve := widget.NewButton("Solve maze", func() {
+	// 	status.SetText("Maze solving is not implemented yet")
+	// })
+	solve := newSolveButton(w, status, getMaze, show)
+	// solve := newSolveButton(w, status, getMaze, func(m *model.Maze) {
+	// 	show(m, nil)
+	// })
+	//generate := newGenerateButton(status, show, rowsEntry, colsEntry)
+	generate := newGenerateButton(status, func(m *model.Maze) {
+		maze = m
+		show(m, nil)
+	}, rowsEntry, colsEntry)
+	if maze == nil {
+	}
 
 	buttonSize := fyne.NewSize(220, 40)
 	entrySize := fyne.NewSize(30, 40) // Ограничиваем размер полей ввода, чтобы они не растягивались
@@ -115,9 +133,9 @@ func Run() {
 }
 
 // newField - logic of a drawing field
-func newField() (*fyne.Container, func(*model.Maze)) {
+func newField() (*fyne.Container, func(*model.Maze, []model.Point)) {
 	field := container.NewWithoutLayout()
-	show := func(m *model.Maze) {
+	show := func(m *model.Maze, path []model.Point) {
 		bg := canvas.NewRectangle(fieldColor)
 		bg.Resize(fyne.NewSize(fieldSize, fieldSize))
 		field.Objects = []fyne.CanvasObject{bg}
@@ -128,10 +146,17 @@ func newField() (*fyne.Container, func(*model.Maze)) {
 				wall.Resize(fyne.NewSize(r.W, r.H))
 				field.Add(wall)
 			}
+			for _, l := range render.Path(m, path, fieldSize) {
+				line := canvas.NewLine(pathColor)
+				line.StrokeWidth = 3
+				line.Position1 = fyne.NewPos(l.X1, l.Y1)
+				line.Position2 = fyne.NewPos(l.X2, l.Y2)
+				field.Add(line)
+			}
 		}
 		field.Refresh()
 	}
-	show(nil)
+	show(nil, nil)
 	return field, show
 }
 
