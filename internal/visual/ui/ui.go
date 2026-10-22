@@ -3,11 +3,9 @@ package ui
 
 import (
 	"image/color"
-	generator "maze/internal/creation/generator"
 	load "maze/internal/creation/load"
 	model "maze/internal/model"
 	render "maze/internal/visual/render"
-	"strconv"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -21,8 +19,9 @@ import (
 )
 
 const (
-	fieldSize = 500
-	wallWidth = 2
+	fieldSize         = 500
+	wallWidth         = 2
+	savedFilesStorage = "saved_files"
 )
 
 var (
@@ -118,32 +117,6 @@ func newLoadButton(w fyne.Window, status *widget.Label, state *mazeState) *widge
 	})
 }
 
-// newGenerateButton - button "Generate maze" logic
-func newGenerateButton(status *widget.Label, state *mazeState, rowsEntry *widget.Entry, colsEntry *widget.Entry) *widget.Button {
-	return widget.NewButton("Generate ideal", func() {
-		rows, err := strconv.Atoi(rowsEntry.Text)
-		if err != nil {
-			status.SetText("Incorrect vertical size, must be natural number")
-			return
-		}
-		cols, err := strconv.Atoi(colsEntry.Text)
-		if err != nil {
-			status.SetText("Incorrect horizontal size, must be natural number")
-			return
-		}
-
-		resMaze, err := generator.GenerateIdealMaze(rows, cols)
-		if err != nil {
-			status.SetText(err.Error())
-			return
-		}
-		state.currentMaze = resMaze
-		state.showMaze(resMaze, nil)
-		state.saved = false
-		status.SetText("")
-	})
-}
-
 // newSizeEntries creates input fields for maze dimensions.
 func newSizeEntries() (*widget.Entry, *widget.Entry) {
 	rowsEntry := widget.NewEntry()
@@ -167,7 +140,7 @@ func newCommandBoard(w fyne.Window, status *widget.Label, state *mazeState,
 	generate := newGenerateButton(status, state, rowsEntry, colsEntry)
 	random := newRandomButton(status, state, rowsEntry, colsEntry)
 	loadMaze := newLoadButton(w, status, state)
-	save := newSaveButton()
+	save := newSaveButton(w, status, state)
 	solve := newSolveButton(w, status, func() *model.Maze {
 		return state.currentMaze
 	}, state.showMaze)
@@ -237,37 +210,4 @@ func newMainLayout(field *fyne.Container, commandBoard *fyne.Container, status *
 func newStatusBoard(status *widget.Label) *fyne.Container {
 	statusBoard := container.NewHBox(status)
 	return container.NewGridWrap(fyne.NewSize(500, 30), statusBoard)
-}
-
-// newRandomButton creates the button for random maze generation.
-func newRandomButton(status *widget.Label, state *mazeState, rowsEntry *widget.Entry, colsEntry *widget.Entry) *widget.Button {
-	return widget.NewButton("Generate random", func() {
-		rows, err := strconv.Atoi(rowsEntry.Text)
-		if err != nil {
-			status.SetText("Incorrect vertical size, must be natural number")
-			return
-		}
-		cols, err := strconv.Atoi(colsEntry.Text)
-		if err != nil {
-			status.SetText("Incorrect horizontal size, must be natural number")
-			return
-		}
-
-		resMaze, err := generator.GenerateRandomMaze(rows, cols)
-		if err != nil {
-			status.SetText(err.Error())
-			return
-		}
-		state.currentMaze = resMaze
-		state.showMaze(resMaze, nil)
-		state.saved = false
-		status.SetText("")
-	})
-}
-
-// newSaveButton creates the button for saving the displayed maze.
-func newSaveButton() *widget.Button {
-	return widget.NewButton("Save maze", func() {
-
-	})
 }
