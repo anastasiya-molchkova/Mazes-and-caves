@@ -33,7 +33,7 @@ var (
 
 type mazeState struct {
 	currentMaze *model.Maze
-	showMaze    func(*model.Maze)
+	showMaze    func(*model.Maze, []model.Point)
 	saved       bool
 }
 
@@ -43,9 +43,6 @@ func Run() {
 	a.Settings().SetTheme(theme.DarkTheme())
 
 	w := a.NewWindow("Maze")
-
-	var maze *model.Maze
-	getMaze := func() *model.Maze { return maze }
 
 	field, show := newField()
 	state := &mazeState{
@@ -112,7 +109,7 @@ func newLoadButton(w fyne.Window, status *widget.Label, state *mazeState) *widge
 			}
 			status.SetText("")
 			state.currentMaze = m
-			state.showMaze(m)
+			state.showMaze(m, nil)
 			state.saved = true
 		}, w)
 		d.SetFilter(storage.NewExtensionFileFilter([]string{".txt"}))
@@ -141,7 +138,7 @@ func newGenerateButton(status *widget.Label, state *mazeState, rowsEntry *widget
 			return
 		}
 		state.currentMaze = resMaze
-		state.showMaze(resMaze)
+		state.showMaze(resMaze, nil)
 		state.saved = false
 		status.SetText("")
 	})
@@ -171,8 +168,9 @@ func newCommandBoard(w fyne.Window, status *widget.Label, state *mazeState,
 	random := newRandomButton(status, state, rowsEntry, colsEntry)
 	loadMaze := newLoadButton(w, status, state)
 	save := newSaveButton()
-	solve := newSolveButton(status)
-
+	solve := newSolveButton(w, status, func() *model.Maze {
+		return state.currentMaze
+	}, state.showMaze)
 	firstRow := newGenerateBoard(generate, random, rowsEntry, colsEntry, buttonSize, entrySize)
 	secondRow := newFilesSolveBoard(loadMaze, save, solve, buttonSize)
 
@@ -261,7 +259,7 @@ func newRandomButton(status *widget.Label, state *mazeState, rowsEntry *widget.E
 			return
 		}
 		state.currentMaze = resMaze
-		state.showMaze(resMaze)
+		state.showMaze(resMaze, nil)
 		state.saved = false
 		status.SetText("")
 	})
@@ -271,12 +269,5 @@ func newRandomButton(status *widget.Label, state *mazeState, rowsEntry *widget.E
 func newSaveButton() *widget.Button {
 	return widget.NewButton("Save maze", func() {
 
-	})
-}
-
-// newSolveButton creates the button for solving the displayed maze.
-func newSolveButton(status *widget.Label) *widget.Button {
-	return widget.NewButton("Solve maze", func() {
-		status.SetText("Maze solving is not implemented yet")
 	})
 }
