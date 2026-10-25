@@ -1,0 +1,21 @@
+package validate
+
+import (
+	"fmt"
+	model "maze/internal/model"
+)
+
+// validateCoords проверяет координаты, введённые пользователем (1-индексные).
+// Возвращает текст ошибки или пустую строку, если всё корректно.
+func Coords(m *model.Maze, sr, sc, fr, fc int) string {
+	if sr > m.Rows || fr > m.Rows || sr < 1 || fr < 1 {
+		return fmt.Sprintf("Row must be between 1 and %d", m.Rows)
+	}
+	if sc > m.Cols || fc > m.Cols || sc < 1 || fc < 1 {
+		return fmt.Sprintf("Col must be between 1 and %d", m.Cols)
+	}
+	if sr == fr && sc == fc {
+		return "Error: start and finish are the same"
+	}
+	return ""
+}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	model "maze/internal/model"
+	"maze/internal/validate"
 	"strconv"
 
 	"fyne.io/fyne/v2"
@@ -21,9 +22,8 @@ func newSolveButton(w fyne.Window, status *widget.Label, getMaze func() *model.M
 			status.SetText("Load or generate a maze first")
 			return
 		}
-		status.SetText("Maze exists")
+		status.SetText("")
 		showCoordDialog(w, status, maze, show)
-		// TODO: диалог координат → Solve → show
 	})
 }
 
@@ -53,27 +53,17 @@ func showCoordDialog(w fyne.Window, status *widget.Label, maze *model.Maze, show
 			status.SetText("Error: coordinates must be integers")
 			return
 		}
-		if sr > maze.Rows || fr > maze.Rows || sr < 1 || fr < 1 {
-			status.SetText(fmt.Sprintf("Row must be between 1 and %d", maze.Rows))
-			return
-		}
-		if sc > maze.Cols || fc > maze.Cols || sc < 1 || fc < 1 {
-			status.SetText(fmt.Sprintf("Col must be between 1 and %d", maze.Cols))
-			return
-		}
-		if sr == fr && sc == fc {
-			status.SetText("Error: start and finish are the same")
+		if errMsg := validate.Coords(maze, sr, sc, fr, fc); errMsg != "" {
+			status.SetText(errMsg)
 			return
 		}
 
-		// status.SetText(fmt.Sprintf("Start (row=%d, col=%d) → Finish (row=%d, col=%d)",
-		// 	sr, sc, fr, fc))
 		path := maze.Solve(sr-1, sc-1, fr-1, fc-1)
 		if path == nil {
 			status.SetText("Solution not found")
 			return
 		}
-		status.SetText(fmt.Sprintf("Path found, points: %d, %v", len(path), path))
+		status.SetText("")
 		show(maze, path)
 	}, w)
 	d.Show()
