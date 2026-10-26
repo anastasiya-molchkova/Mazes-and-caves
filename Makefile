@@ -5,16 +5,13 @@ PREFIX ?= $(HOME)/maze-install
 XENV = 
 EXT = 
 
-# Если мы компилируем внутри WSL (или просто на Linux для Windows)
 ifeq ($(IS_WSL), WSL)
-    # Настраиваем переменные окружения Go для сборки под Windows (64-бит)
     XENV += GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc
     EXT = .exe
 endif
 
-.PHONY: all install uninstall clean dvi dist tests
+.PHONY: all install uninstall clean dvi dist tests web server
 
-# Применяем переменные окружения XENV и расширение EXT к сборке
 all:
 	$(XENV) go build -o build/maze$(EXT) ./cmd/maze
 
@@ -45,3 +42,9 @@ dist:
 
 tests:
 	$(XENV) go test -cover ./...
+
+web:
+	cd web && npm install && npm run build
+
+server: web
+	go build -o build/maze-server ./cmd/server
