@@ -1,13 +1,17 @@
 UNAME := $(shell uname -s)
-IS_WSL := $(shell grep -qi microsoft /proc/version && echo "WSL" || echo "Linux")
+
+# сначала смотрим, Linux ли это, потом проверяем /proc/version
+IS_WSL := Linux
+ifeq ($(UNAME), Linux)
+    IS_WSL := $(shell grep -qi microsoft /proc/version && echo "WSL" || echo "Linux")
+endif
 
 PREFIX ?= $(HOME)/maze-install
 XENV = 
 EXT = 
 
-# Если мы компилируем внутри WSL (или просто на Linux для Windows)
 ifeq ($(IS_WSL), WSL)
-    # Настраиваем переменные окружения Go для сборки под Windows (64-бит)
+    # Настраиваем переменные окружения Go для сборки под Windows
     XENV += GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc
     EXT = .exe
 endif
@@ -16,7 +20,11 @@ endif
 
 # Применяем переменные окружения XENV и расширение EXT к сборке
 all:
+ifeq ($(UNAME), Darwin)
+	CGO_LDFLAGS="-Wl,-no_warn_duplicate_libraries" $(XENV) go build -o build/maze$(EXT) ./cmd/maze
+else
 	$(XENV) go build -o build/maze$(EXT) ./cmd/maze
+endif
 
 install: all
 	mkdir -p $(PREFIX)/bin
@@ -45,5 +53,10 @@ dist:
 	cp -r cmd internal go.mod go.sum Makefile build/maze-1.0/
 	tar -czf maze-1.0.tar.gz -C build maze-1.0
 
+# -coverprofile переключает Go в классический режим генерации покрытия и отключает проблемный вызов covdata для пустых пакетов
 tests:
-	$(XENV) go test -cover ./...
+ifeq ($(UNAME), Darwin)
+	CGO_LDFLAGS="-Wl,-no_warn_duplicate_libraries" $(XENV) go test -coverprofile=coverage.out ./...
+else
+	$(XENV) go test -coverprofile=coverage.out ./...
+endif
