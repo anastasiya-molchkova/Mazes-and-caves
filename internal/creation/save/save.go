@@ -14,38 +14,13 @@ import (
 func Save(path string, maze *model.Maze) error {
 	f, err := os.Create(path)
 	if err != nil {
-		return fmt.Errorf("unable to create file %s: %w", path, err)
+		return fmt.Errorf("Unable to create file %s: %w", path, err)
 	}
 	if err := Encode(f, maze); err != nil {
 		f.Close()
 		return fmt.Errorf("%w (file %s)", err, path)
 	}
 	return f.Close()
-}
-
-// Encode writes maze to w in the project file format:
-// "rows cols", the matrix of right walls, an empty line, the matrix of bottom walls.
-func Encode(w io.Writer, maze *model.Maze) error {
-	// первая строка - кол-во строк кол-во столбцов
-	_, err = fmt.Fprintf(f, "%d %d\n", maze.Rows, maze.Cols)
-	if err != nil {
-		return fmt.Errorf("error %w during writing rows and columns values to file %s", err, path)
-	}
-
-	// заносим значения правых границ
-	if err = writeBoardMatrix(f, maze.Right); err != nil {
-		return fmt.Errorf("failed to write right borders: %w", err)
-	}
-
-	if _, err := fmt.Fprint(w, "\n"); err != nil {
-		return fmt.Errorf("error %w during writing new line symbol between two matrices", err)
-	}
-
-	// заносим значения нижних границ
-	if err = writeBoardMatrix(f, maze.Down); err != nil {
-		return fmt.Errorf("failed to write bottom borders: %w", err)
-	}
-	return nil
 }
 
 // Вспомогательная функция для записи матрицы значений bool
@@ -71,6 +46,30 @@ func writeBoardMatrix(w io.Writer, matrix [][]bool) error {
 		if _, err := fmt.Fprint(w, "\n"); err != nil {
 			return fmt.Errorf("error %w during writing new line symbol", err)
 		}
+	}
+	return nil
+}
+
+// Encode writes maze to w in the project file format:
+// "rows cols", the matrix of right walls, an empty line, the matrix of bottom walls.
+func Encode(w io.Writer, maze *model.Maze) error {
+	// первая строка - кол-во строк кол-во столбцов
+	if _, err := fmt.Fprintf(w, "%d %d\n", maze.Rows, maze.Cols); err != nil {
+		return fmt.Errorf("Error %w during writing rows and columns values", err)
+	}
+
+	// заносим значения правых границ
+	if err := writeBoardMatrix(w, maze.Right); err != nil {
+		return fmt.Errorf("Failed to write right borders: %w", err)
+	}
+
+	if _, err := fmt.Fprint(w, "\n"); err != nil {
+		return fmt.Errorf("error %w during writing new line symbol between two matrices", err)
+	}
+
+	// заносим значения нижних границ
+	if err := writeBoardMatrix(w, maze.Down); err != nil {
+		return fmt.Errorf("Failed to write bottom borders: %w", err)
 	}
 	return nil
 }
