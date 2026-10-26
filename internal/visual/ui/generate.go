@@ -2,7 +2,7 @@
 package ui
 
 import (
-	generator "maze/internal/creation/generator"
+	"maze/internal/creation/generator"
 	"strconv"
 
 	"fyne.io/fyne/v2/widget"

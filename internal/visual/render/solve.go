@@ -1,16 +1,15 @@
 package render
 
-import model "maze/internal/model"
+import "maze/internal/model"
 
 // Line represents a line segment from (X1,Y1) to (X2,Y2).
 type Line struct {
 	X1, Y1, X2, Y2 float32
 }
 
-// Path returns rectangles marking each cell of the path.
-// thickness — размер квадратика в пикселях (маркер клетки).
-// Path returns rectangles marking each cell of the path.
-// size — field size in pixels, thickness — marker size in pixels.
+// Path converts a sequence of maze cells into line segments connecting
+// the centers of consecutive cells.
+// size is the side length of the square drawing field in pixels.
 func Path(m *model.Maze, path []model.Point, size float32) []Line {
 	if len(path) < 2 {
 		return nil

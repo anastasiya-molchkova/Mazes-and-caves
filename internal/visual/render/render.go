@@ -2,7 +2,7 @@
 package render
 
 import (
-	model "maze/internal/model"
+	"maze/internal/model"
 )
 
 // Rect represents a rectangle using its top-left corner and dimensions.

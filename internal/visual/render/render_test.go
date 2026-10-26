@@ -1,7 +1,7 @@
 package render
 
 import (
-	generator "maze/internal/creation/generator"
+	"maze/internal/creation/generator"
 	"testing"
 
 	"fyne.io/fyne/v2/test" // Импортируем тестовый пакет Fyne

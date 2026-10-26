@@ -3,9 +3,9 @@ package ui
 
 import (
 	"image/color"
-	load "maze/internal/creation/load"
-	model "maze/internal/model"
-	render "maze/internal/visual/render"
+	"maze/internal/creation/load"
+	"maze/internal/model"
+	"maze/internal/visual/render"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"

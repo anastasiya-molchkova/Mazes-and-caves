@@ -3,7 +3,7 @@ package validate
 import (
 	"testing"
 
-	model "maze/internal/model"
+	"maze/internal/model"
 )
 
 // newMaze3x3 возвращает лабиринт 3×3 без внутренних стен.

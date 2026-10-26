@@ -1,9 +1,10 @@
-// Package generator is implemented as a separate block to generate new maze.
+// Package generator creates maze grids and generates ideal or random mazes.
 package generator
 
 import (
 	"math/rand/v2"
-	model "maze/internal/model"
+
+	"maze/internal/model"
 )
 
 // New creates an empty maze with the specified dimensions and outer walls.
@@ -25,6 +26,7 @@ func New(rows, cols int) (*model.Maze, error) {
 	return m, nil
 }
 
+// NewGrid allocates a rows-by-cols boolean grid initialized to false.
 func NewGrid(rows, cols int) [][]bool {
 	g := make([][]bool, rows)
 	for i := range g {
@@ -33,28 +35,27 @@ func NewGrid(rows, cols int) [][]bool {
 	return g
 }
 
-// GenerateIdealMaze generates ideal maze by Eller algorithm
-// "ideal" means without cycles and isolated blocked areas where there is only one way between two any random cells
-// gets M and N parameters as potential maze sizes
-func GenerateIdealMaze(M int, N int) (*model.Maze, error) {
+// GenerateIdealMaze generates an ideal maze using Eller’s algorithm.
+// An ideal maze is connected and has exactly one path between any two cells.
+func GenerateIdealMaze(rows int, cols int) (*model.Maze, error) {
 
-	mazeIdeal, err := New(M, N)
+	mazeIdeal, err := New(rows, cols)
 	if err != nil {
 		return nil, err
 	}
-	if M == 1 || N == 1 {
+	if rows == 1 || cols == 1 {
 		return mazeIdeal, nil
 	}
 
-	rowSets := make([]int, N) // множества для текущей строки
+	rowSets := make([]int, cols) // множества для текущей строки
 	firstRowSets(rowSets)
-	uniqSetCount := N + 1
+	uniqueSetCount := cols + 1
 
-	for row := 0; row < M-1; row++ {
-		makeWallsBySets(N, rowSets, mazeIdeal.Right[row], mazeIdeal.Down[row])
-		nextRowSets(rowSets, mazeIdeal.Down[row], &uniqSetCount)
+	for row := 0; row < rows-1; row++ {
+		makeWallsBySets(cols, rowSets, mazeIdeal.Right[row], mazeIdeal.Down[row])
+		nextRowSets(rowSets, mazeIdeal.Down[row], &uniqueSetCount)
 	}
-	lastRowWalls(N, rowSets, mazeIdeal.Right[M-1])
+	lastRowWalls(cols, rowSets, mazeIdeal.Right[rows-1])
 	return mazeIdeal, nil
 }
 
@@ -66,9 +67,9 @@ func firstRowSets(sets []int) {
 }
 
 // расставляет стенки для всех ячеек строки исходя из множеств для них
-func makeWallsBySets(N int, sets []int, rightWalls []bool, bottomWalls []bool) {
+func makeWallsBySets(cols int, sets []int, rightWalls []bool, bottomWalls []bool) {
 	// сперва расставляем стенки справа и снизу случайным образом
-	for i := range N {
+	for i := range cols {
 		if rand.IntN(2) == 1 {
 			rightWalls[i] = true
 		}
@@ -76,16 +77,16 @@ func makeWallsBySets(N int, sets []int, rightWalls []bool, bottomWalls []bool) {
 			bottomWalls[i] = true
 		}
 	}
-	rightWalls[N-1] = true
+	rightWalls[cols-1] = true
 
 	// разбираемся с вертикальными (правыми) перегородками
-	for i := range N - 1 {
+	for i := range cols - 1 {
 		// если две соседних ячейки из одного множества, ставим стенку во избежании создания циклов
-		if sets[i] == sets[i+1] && rightWalls[i] == false {
+		if sets[i] == sets[i+1] && !rightWalls[i] {
 			rightWalls[i] = true
 		}
 		// если множества разные, но стенки нет - объединяем множества
-		if sets[i] != sets[i+1] && rightWalls[i] == false {
+		if sets[i] != sets[i+1] && !rightWalls[i] {
 			mergeSets(sets[i], sets[i+1], sets)
 		}
 	}
@@ -107,14 +108,14 @@ func correctBottomWalls(sets []int, bottomWalls []bool) {
 	// создадим мапу множеств без проходов вниз, значение - количество ячеек этого множества
 	blockedSets := make(map[int]int, len(sets))
 	for i, set := range sets {
-		if bottomWalls[i] == true {
+		if bottomWalls[i] {
 			// заполняем количество ячеек без прохода для каждого множества
 			blockedSets[set]++
 		}
 	}
 	// если проход вниз есть (т е стены нет) - удаляем из мапы
 	for i, set := range sets {
-		if bottomWalls[i] == false {
+		if !bottomWalls[i] {
 			delete(blockedSets, set)
 		}
 	}
@@ -137,36 +138,36 @@ func correctBottomWalls(sets []int, bottomWalls []bool) {
 }
 
 // изменяет множества для очередной строки, присваивая ячейкам под стенкой уникальные номера
-func nextRowSets(sets []int, bottomWalls []bool, uniqSetCount *int) {
+func nextRowSets(sets []int, bottomWalls []bool, uniqueSetCount *int) {
 	for i := range sets {
-		if bottomWalls[i] == true {
-			sets[i] = *uniqSetCount
-			(*uniqSetCount)++
+		if bottomWalls[i] {
+			sets[i] = *uniqueSetCount
+			(*uniqueSetCount)++
 		}
 	}
 }
 
 // для последней строки оставляем только перегородки между одинаковыми множествами
-func lastRowWalls(N int, sets []int, rightWalls []bool) {
+func lastRowWalls(cols int, sets []int, rightWalls []bool) {
 	// сперва расставляем стенки справа случайным образом
-	for i := range N - 1 {
+	for i := range cols - 1 {
 		if rand.IntN(2) == 1 {
 			rightWalls[i] = true
 		}
 	}
 	// делаем с вертикальными стенами то же, что и для предыдущих строк
-	for i := range N - 1 {
+	for i := range cols - 1 {
 		// если две соседних ячейки из одного множества, ставим стенку во избежании создания циклов
-		if sets[i] == sets[i+1] && rightWalls[i] == false {
+		if sets[i] == sets[i+1] && !rightWalls[i] {
 			rightWalls[i] = true
 		}
 		// если множества разные, но стенки нет - объединяем множества
-		if sets[i] != sets[i+1] && rightWalls[i] == false {
+		if sets[i] != sets[i+1] && !rightWalls[i] {
 			mergeSets(sets[i], sets[i+1], sets)
 		}
 	}
 	// и второй проход - для последней строки
-	for i := range N - 1 {
+	for i := range cols - 1 {
 		if sets[i] != sets[i+1] {
 			mergeSets(sets[i], sets[i+1], sets)
 			rightWalls[i] = false
@@ -174,23 +175,23 @@ func lastRowWalls(N int, sets []int, rightWalls []bool) {
 	}
 }
 
-// GenerateRandomMaze generates fully random maze.
-func GenerateRandomMaze(M int, N int) (*model.Maze, error) {
+// GenerateRandomMaze generates a maze by placing internal walls randomly.
+func GenerateRandomMaze(rows int, cols int) (*model.Maze, error) {
 
-	randMaze, err := New(M, N)
+	randMaze, err := New(rows, cols)
 	if err != nil {
 		return nil, err
 	}
-	if M == 1 || N == 1 {
+	if rows == 1 || cols == 1 {
 		return randMaze, nil
 	}
 
-	for row := range M {
-		for col := range N {
-			if col < N-1 && rand.IntN(2) == 1 {
+	for row := range rows {
+		for col := range cols {
+			if col < cols-1 && rand.IntN(2) == 1 {
 				randMaze.Right[row][col] = true
 			}
-			if row < M-1 && rand.IntN(2) == 1 {
+			if row < rows-1 && rand.IntN(2) == 1 {
 				randMaze.Down[row][col] = true
 			}
 		}

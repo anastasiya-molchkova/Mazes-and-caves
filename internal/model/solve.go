@@ -1,13 +1,14 @@
 package model
 
+// Point represents a cell location using zero-based row and column coordinates.
 type Point struct {
 	Row int
 	Col int
 }
 
-// Solve находит кратчайший путь от старта до финиша через BFS.
-// Координаты 0-индексные: 0 <= row < Rows, 0 <= col < Cols.
-// Возвращает срез клеток от старта до финиша или nil, если пути нет.
+// Solve returns a shortest path from the start cell to the finish cell
+// using breadth-first search (BFS). Coordinates are zero-based.
+// It returns nil if no path exists. All coordinates must be within maze bounds.
 func (m *Maze) Solve(startRow, startCol, finishRow, finishCol int) []Point {
 	start := Point{Row: startRow, Col: startCol}
 	finish := Point{Row: finishRow, Col: finishCol}

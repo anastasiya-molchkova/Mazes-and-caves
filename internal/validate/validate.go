@@ -1,12 +1,14 @@
+// Package validate validates user-provided maze coordinates.
 package validate
 
 import (
 	"fmt"
-	model "maze/internal/model"
+	"maze/internal/model"
 )
 
-// validateCoords проверяет координаты, введённые пользователем (1-индексные).
-// Возвращает текст ошибки или пустую строку, если всё корректно.
+// Coords validates the one-based start and finish coordinates for m.
+// It returns an empty string when the coordinates are valid and the start
+// differs from the finish. Otherwise, it returns an error message.
 func Coords(m *model.Maze, sr, sc, fr, fc int) string {
 	if sr > m.Rows || fr > m.Rows || sr < 1 || fr < 1 {
 		return fmt.Sprintf("Row must be between 1 and %d", m.Rows)

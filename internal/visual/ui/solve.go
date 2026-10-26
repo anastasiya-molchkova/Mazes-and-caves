@@ -3,8 +3,6 @@ package ui
 import (
 	"fmt"
 	"image/color"
-	model "maze/internal/model"
-	"maze/internal/validate"
 	"strconv"
 
 	"fyne.io/fyne/v2"
@@ -12,6 +10,9 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
+
+	"maze/internal/model"
+	"maze/internal/validate"
 )
 
 // newSolveButton - button "Solve maze" logic
@@ -32,6 +33,11 @@ func showCoordDialog(w fyne.Window, status *widget.Label, maze *model.Maze, show
 	startCol := widget.NewEntry()
 	finishRow := widget.NewEntry()
 	finishCol := widget.NewEntry()
+
+	startRow.SetText("1")
+	startCol.SetText("1")
+	finishRow.SetText(strconv.Itoa(maze.Rows))
+	finishCol.SetText(strconv.Itoa(maze.Cols))
 
 	items := []*widget.FormItem{
 		widget.NewFormItem("", newSectionTitle("Start")),
@@ -63,7 +69,7 @@ func showCoordDialog(w fyne.Window, status *widget.Label, maze *model.Maze, show
 			status.SetText("Solution not found")
 			return
 		}
-		status.SetText("")
+		status.SetText("Solution has been found")
 		show(maze, path)
 	}, w)
 	d.Show()

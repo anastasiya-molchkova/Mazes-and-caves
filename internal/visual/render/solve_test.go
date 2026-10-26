@@ -3,7 +3,7 @@ package render
 import (
 	"testing"
 
-	model "maze/internal/model"
+	"maze/internal/model"
 )
 
 // approxEqual сравнивает два float32 с допуском.

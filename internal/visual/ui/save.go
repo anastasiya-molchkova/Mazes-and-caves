@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
 
-	save "maze/internal/creation/save"
+	"maze/internal/creation/save"
 )
 
 // newSaveButton creates a button for saving the current maze.
@@ -38,7 +38,7 @@ func showSaveDialog(w fyne.Window, onConfirm func(string)) {
 		filenameField,
 	)
 
-	dialog.NewCustomConfirm(
+	d := dialog.NewCustomConfirm(
 		"Maze saving",
 		"OK",
 		"Cancel",
@@ -49,7 +49,9 @@ func showSaveDialog(w fyne.Window, onConfirm func(string)) {
 			}
 		},
 		w,
-	).Show()
+	)
+	d.Resize(fyne.NewSize(500, 100))
+	d.Show()
 }
 
 // handleSaveRequest validates the file name and prepares the save path.

@@ -1,13 +1,14 @@
+// Package load parses maze data and loads mazes from files.
 package load
 
 import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 
 	"maze/internal/creation/generator"
-	model "maze/internal/model"
-	"os"
+	"maze/internal/model"
 )
 
 // Parse reads a maze from io.Reader and validates its dimensions and wall matrices.

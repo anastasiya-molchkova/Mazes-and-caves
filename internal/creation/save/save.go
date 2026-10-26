@@ -1,4 +1,4 @@
-// Package save creates file and saves maze there.
+// Package save writes maze data to files.
 package save
 
 import (
@@ -8,23 +8,24 @@ import (
 	"maze/internal/model"
 )
 
-// Save opens the file at path and saves maze there.
+// Save creates or truncates the file at path and writes the maze dimensions
+// and wall matrices to it.
 func Save(path string, maze *model.Maze) error {
 	f, err := os.Create(path)
 	if err != nil {
-		return fmt.Errorf("Unable to create file %s: %w", path, err)
+		return fmt.Errorf("unable to create file %s: %w", path, err)
 	}
 	defer f.Close()
 
 	// первая строка - кол-во строк кол-во столбцов
 	_, err = fmt.Fprintf(f, "%d %d\n", maze.Rows, maze.Cols)
 	if err != nil {
-		return fmt.Errorf("Error %w during writing rows and columns values to file %s", err, path)
+		return fmt.Errorf("error %w during writing rows and columns values to file %s", err, path)
 	}
 
 	// заносим значения правых границ
 	if err = writeBoardMatrix(f, maze.Right); err != nil {
-		return fmt.Errorf("Failed to write right borders: %w", err)
+		return fmt.Errorf("failed to write right borders: %w", err)
 	}
 
 	if _, err := fmt.Fprint(f, "\n"); err != nil {
@@ -33,7 +34,7 @@ func Save(path string, maze *model.Maze) error {
 
 	// заносим значения нижних границ
 	if err = writeBoardMatrix(f, maze.Down); err != nil {
-		return fmt.Errorf("Failed to write bottom borders: %w", err)
+		return fmt.Errorf("failed to write bottom borders: %w", err)
 	}
 	return nil
 }

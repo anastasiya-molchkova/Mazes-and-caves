@@ -34,6 +34,8 @@ dvi:
 	go doc -all ./internal/model >> build/doc/maze_project.txt
 	go doc -all ./internal/creation/generator >> build/doc/maze_project.txt
 	go doc -all ./internal/creation/load >> build/doc/maze_project.txt
+	go doc -all ./internal/creation/save >> build/doc/maze_project.txt
+	go doc -all ./internal/validate >> build/doc/maze_project.txt
 	go doc -all ./internal/visual/render >> build/doc/maze_project.txt
 	go doc -all ./internal/visual/ui >> build/doc/maze_project.txt
 
