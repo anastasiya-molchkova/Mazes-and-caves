@@ -16,9 +16,8 @@ ifeq ($(IS_WSL), WSL)
     EXT = .exe
 endif
 
-.PHONY: all install uninstall clean dvi dist tests
+.PHONY: all install uninstall clean dvi dist tests web server
 
-# Применяем переменные окружения XENV и расширение EXT к сборке
 all:
 ifeq ($(UNAME), Darwin)
 	CGO_LDFLAGS="-Wl,-no_warn_duplicate_libraries" $(XENV) go build -o build/maze$(EXT) ./cmd/maze
@@ -60,3 +59,9 @@ ifeq ($(UNAME), Darwin)
 else
 	$(XENV) go test -coverprofile=coverage.out ./...
 endif
+
+web:
+	cd web && npm install && npm run build
+
+server: web
+	go build -o build/maze-server ./cmd/server
