@@ -1,4 +1,4 @@
-// Package load parses maze data and loads mazes from files.
+// Package load parses cave data and loads caves from files.
 package load
 
 import (
@@ -7,11 +7,10 @@ import (
 	"io"
 	"os"
 
-	"maze/internal/creation/generator"
 	"maze/internal/model"
 )
 
-// Parse reads a maze from io.Reader and validates its dimensions and wall matrices.
+// Parse reads a cave from io.Reader and validates its dimensions and cells matrice.
 func ParseCave(r io.Reader) (*model.Cave, error) {
 	var rows, cols int
 	if _, err := fmt.Fscan(r, &rows, &cols); err != nil {
@@ -20,8 +19,8 @@ func ParseCave(r io.Reader) (*model.Cave, error) {
 	if err := model.CheckSizes(rows, cols); err != nil {
 		return nil, err
 	}
-	m := &model.Cave{Rows: rows, Cols: cols, Cells: generator.NewGrid(rows, cols)}
-	//for i, grid := range [][][]bool{m.Right, m.Down} {
+
+	m := &model.Cave{Rows: rows, Cols: cols, Cells: model.NewGrid(rows, cols)}
 	for row := 0; row < rows; row++ {
 		for col := 0; col < cols; col++ {
 			var v int
@@ -34,7 +33,7 @@ func ParseCave(r io.Reader) (*model.Cave, error) {
 			m.Cells[row][col] = v == 1
 		}
 	}
-	//}
+
 	var extra int
 	if _, err := fmt.Fscan(r, &extra); err == nil {
 		return nil, errors.New("cave: unexpected data after the matrices")
@@ -45,7 +44,7 @@ func ParseCave(r io.Reader) (*model.Cave, error) {
 	return m, nil
 }
 
-// Load opens the file at path and parses its contents as a maze.
+// Load opens the file at path and parses its contents as a cave.
 func LoadCave(path string) (*model.Cave, error) {
 	f, err := os.Open(path)
 	if err != nil {
