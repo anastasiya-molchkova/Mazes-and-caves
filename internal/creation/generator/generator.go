@@ -16,7 +16,7 @@ func New(rows, cols int) (*model.Maze, error) {
 		return nil, err
 	}
 
-	m := &model.Maze{Rows: rows, Cols: cols, Right: NewGrid(rows, cols), Down: NewGrid(rows, cols)}
+	m := &model.Maze{Rows: rows, Cols: cols, Right: model.NewGrid(rows, cols), Down: model.NewGrid(rows, cols)}
 	for r := range rows {
 		m.Right[r][cols-1] = true
 	}
@@ -24,15 +24,6 @@ func New(rows, cols int) (*model.Maze, error) {
 		m.Down[rows-1][c] = true
 	}
 	return m, nil
-}
-
-// NewGrid allocates a rows-by-cols boolean grid initialized to false.
-func NewGrid(rows, cols int) [][]bool {
-	g := make([][]bool, rows)
-	for i := range g {
-		g[i] = make([]bool, cols)
-	}
-	return g
 }
 
 // GenerateIdealMaze generates an ideal maze using Eller’s algorithm.

@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 
-	"maze/internal/creation/generator"
 	"maze/internal/model"
 )
 
@@ -20,7 +19,7 @@ func Parse(r io.Reader) (*model.Maze, error) {
 	if err := model.CheckSizes(rows, cols); err != nil {
 		return nil, err
 	}
-	m := &model.Maze{Rows: rows, Cols: cols, Right: generator.NewGrid(rows, cols), Down: generator.NewGrid(rows, cols)}
+	m := &model.Maze{Rows: rows, Cols: cols, Right: model.NewGrid(rows, cols), Down: model.NewGrid(rows, cols)}
 	for i, grid := range [][][]bool{m.Right, m.Down} {
 		for row := 0; row < rows; row++ {
 			for col := 0; col < cols; col++ {

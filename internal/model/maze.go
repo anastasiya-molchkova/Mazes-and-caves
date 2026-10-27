@@ -21,7 +21,7 @@ type Maze struct {
 // CheckSizes reports an error if rows or cols is outside the range [1, MaxSize].
 func CheckSizes(rows, cols int) error {
 	if rows < 1 || cols < 1 || rows > MaxSize || cols > MaxSize {
-		return fmt.Errorf("maze: size %dx%d is outside 1..%d", rows, cols, MaxSize)
+		return fmt.Errorf("invalid size: size %dx%d is outside of (1 ... %d)", rows, cols, MaxSize)
 	}
 	return nil
 }
