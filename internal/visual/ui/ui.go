@@ -25,14 +25,21 @@ const (
 )
 
 var (
-	fieldColor = color.White
-	wallColor  = color.Black
-	pathColor  = color.RGBA{R: 0, G: 128, B: 0, A: 255} // зелёный
+	fieldColor    = color.White
+	wallColor     = color.Black
+	pathColor     = color.RGBA{R: 0, G: 128, B: 0, A: 255}      // зелёный
+	windowBgColor = color.NRGBA{R: 122, G: 130, B: 171, A: 255} // фон
 )
 
 type mazeState struct {
 	currentMaze *model.Maze
 	showMaze    func(*model.Maze, []model.Point)
+	saved       bool
+}
+
+type caveState struct {
+	currentCave *model.Cave
+	showCave    func(*model.Cave)
 	saved       bool
 }
 
@@ -55,7 +62,23 @@ func Run() {
 	commandBoard := newCommandBoard(w, status, state, rowsEntry, colsEntry)
 	content := newMainLayout(field, commandBoard, status)
 
-	w.SetContent(content)
+	caveStatus := widget.NewLabel("")
+	caveField, showCave := newCaveField()
+	caveSt := &caveState{
+		currentCave: nil,
+		showCave:    showCave,
+		saved:       false,
+	}
+	cavePanels := newCaveContent(w, caveStatus, caveSt)
+	caveContent := newCaveLayout(caveField, cavePanels, caveStatus)
+
+	// --- вкладки ---
+	tabs := container.NewAppTabs(
+		container.NewTabItem("  Maze  ", content),
+		container.NewTabItem("  Cave  ", caveContent),
+	)
+
+	w.SetContent(tabs)
 	w.Resize(fyne.NewSize(540, 600))
 	w.SetFixedSize(true)
 	w.ShowAndRun()
@@ -201,7 +224,7 @@ func newMainLayout(field *fyne.Container, commandBoard *fyne.Container, status *
 	mainLayout := container.NewBorder(commandBoard, statusBoard, nil, nil, mazeField)
 	paddedLayout := container.NewPadded(mainLayout)
 
-	windowBg := canvas.NewRectangle(color.NRGBA{R: 122, G: 130, B: 171, A: 255})
+	windowBg := canvas.NewRectangle(windowBgColor)
 
 	return container.NewStack(windowBg, paddedLayout)
 }
