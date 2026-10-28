@@ -15,22 +15,22 @@ import (
 // newCaveContent собирает вкладку пещер: пока только панель 1.
 func newCaveContent(w fyne.Window, status *widget.Label, st *caveState) *fyne.Container {
 	rowsEntry := widget.NewEntry()
-	rowsEntry.SetText("25")
+	rowsEntry.SetText("50")
 	rowsEntry.SetPlaceHolder("Rows")
 
 	colsEntry := widget.NewEntry()
-	colsEntry.SetText("25")
+	colsEntry.SetText("50")
 	colsEntry.SetPlaceHolder("Columns")
 
 	chanceEntry := widget.NewEntry()
-	chanceEntry.SetText("50")
+	chanceEntry.SetText("40")
 	chanceEntry.SetPlaceHolder("Chance %")
 
 	loadBtn := widget.NewButton("Load cave", func() { onCaveLoad(w, status, st) })
-	generateBtn := widget.NewButton("Generate", func() { onCaveGenerate(status, st) }) // заглушка
+	generateBtn := newCaveGenerate(status, st, rowsEntry, colsEntry, chanceEntry)
 
 	birthEntry := widget.NewEntry()
-	birthEntry.SetText("3")
+	birthEntry.SetText("4")
 	birthEntry.SetPlaceHolder("Birth")
 
 	deathEntry := widget.NewEntry()
@@ -38,12 +38,11 @@ func newCaveContent(w fyne.Window, status *widget.Label, st *caveState) *fyne.Co
 	deathEntry.SetPlaceHolder("Death")
 
 	intervalEntry := widget.NewEntry()
-	intervalEntry.SetText("100")
+	intervalEntry.SetText("500")
 	intervalEntry.SetPlaceHolder("ms")
 
-	stepBtn := widget.NewButton("Next Step", func() { onCaveStep(status, st) })
-	autoBtn := widget.NewButton("Auto", func() { onCaveAuto(status, st) })
-	stopBtn := widget.NewButton("Stop", func() { onCaveStop(status, st) })
+	stepBtn := caveStepButton(status, st, deathEntry, birthEntry)
+	autoBtn := caveAutoButton(status, st, deathEntry, birthEntry, intervalEntry)
 
 	buttonSize := fyne.NewSize(100, 40)
 	entrySize := fyne.NewSize(34, 40)
@@ -79,8 +78,6 @@ func newCaveContent(w fyne.Window, status *widget.Label, st *caveState) *fyne.Co
 		// container.NewGridWrap(buttonSize, stepBtn),
 		// offset15, offset15, offset15,
 		container.NewGridWrap(buttonSize, autoBtn),
-		//		offset15,
-		container.NewGridWrap(buttonSize, stopBtn),
 	)
 	panel3 := container.NewHBox(controls)
 
