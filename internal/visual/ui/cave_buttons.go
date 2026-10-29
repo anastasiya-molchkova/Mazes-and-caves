@@ -6,41 +6,11 @@ import (
 	"time"
 
 	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/dialog"
-	"fyne.io/fyne/v2/storage"
 	"fyne.io/fyne/v2/widget"
 
 	"maze/internal/creation/caves"
-	"maze/internal/creation/load"
 	"maze/internal/model"
 )
-
-// onCaveLoad opens a file dialog, loads a cave, and displays it.
-func onCaveLoad(w fyne.Window, status *widget.Label, st *caveState) {
-	d := dialog.NewFileOpen(func(f fyne.URIReadCloser, err error) {
-		if err != nil {
-			status.SetText("Error: " + err.Error())
-			return
-		}
-		if f == nil {
-			return
-		}
-		defer f.Close()
-
-		m, err := load.LoadCave(f.URI().Path())
-		if err != nil {
-			status.SetText("Error: " + err.Error())
-			return
-		}
-		status.SetText(fmt.Sprintf("Loaded: %d×%d", m.Rows, m.Cols))
-		st.currentCave = m
-		st.showCave(m)
-		st.saved = true
-	}, w)
-	d.SetFilter(storage.NewExtensionFileFilter([]string{".txt"}))
-	d.Show()
-	d.Resize(fyne.NewSize(700, 540))
-}
 
 // newCaveGenerate creates the button for generating an initial cave.
 func newCaveGenerate(status *widget.Label, state *caveState, rowsEntry *widget.Entry, colsEntry *widget.Entry, chanceEntry *widget.Entry) *widget.Button {
