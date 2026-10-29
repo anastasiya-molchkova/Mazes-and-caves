@@ -1,4 +1,3 @@
-// Package ui provides the graphical user interface for the Maze application.
 package ui
 
 import (
