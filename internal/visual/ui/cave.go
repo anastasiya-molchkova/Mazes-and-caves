@@ -12,77 +12,24 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-// newCaveContent собирает вкладку пещер: пока только панель 1.
+// newCaveContent собирает вкладку пещер
 func newCaveContent(w fyne.Window, status *widget.Label, st *caveState) *fyne.Container {
 	rowsEntry := widget.NewEntry()
-	rowsEntry.SetText("50")
-	rowsEntry.SetPlaceHolder("Rows")
-
 	colsEntry := widget.NewEntry()
-	colsEntry.SetText("50")
-	colsEntry.SetPlaceHolder("Columns")
-
 	chanceEntry := widget.NewEntry()
-	chanceEntry.SetText("40")
-	chanceEntry.SetPlaceHolder("Chance %")
-
-	loadBtn := widget.NewButton("Load cave", func() { onCaveLoad(w, status, st) })
-	generateBtn := newCaveGenerate(status, st, rowsEntry, colsEntry, chanceEntry)
-
 	birthEntry := widget.NewEntry()
-	birthEntry.SetText("4")
-	birthEntry.SetPlaceHolder("Birth")
-
 	deathEntry := widget.NewEntry()
-	deathEntry.SetText("3")
-	deathEntry.SetPlaceHolder("Death")
-
 	intervalEntry := widget.NewEntry()
-	intervalEntry.SetText("500")
-	intervalEntry.SetPlaceHolder("ms")
+	initEntry(rowsEntry, colsEntry, chanceEntry, birthEntry, deathEntry, intervalEntry)
 
+	generateBtn := newCaveGenerate(status, st, rowsEntry, colsEntry, chanceEntry)
 	stepBtn := caveStepButton(status, st, deathEntry, birthEntry)
 	autoBtn := caveAutoButton(status, st, deathEntry, birthEntry, intervalEntry)
 
-	buttonSize := fyne.NewSize(100, 40)
-	entrySize := fyne.NewSize(34, 40)
+	panel1 := firstRowPanel(stepBtn, generateBtn, rowsEntry, colsEntry, chanceEntry)
+	panel2 := secondRowPanel(autoBtn, birthEntry, deathEntry, intervalEntry)
 
-	labels := container.NewHBox(
-		widget.NewLabel("Rows:"), container.NewGridWrap(entrySize, rowsEntry),
-		widget.NewLabel("Cols:"), container.NewGridWrap(entrySize, colsEntry),
-		widget.NewLabel("Chance%"), container.NewGridWrap(entrySize, chanceEntry),
-	)
-
-	buttons := container.NewHBox(
-		container.NewGridWrap(buttonSize, loadBtn),
-		container.NewGridWrap(buttonSize, generateBtn),
-	)
-
-	panel1 := container.NewBorder(nil, nil, buttons, labels, layout.NewSpacer())
-
-	offset1 := container.NewGridWrap(fyne.NewSize(42, 1), canvas.NewRectangle(color.Transparent))
-	offset2 := container.NewGridWrap(fyne.NewSize(6, 1), canvas.NewRectangle(color.Transparent))
-	labels2 := container.NewHBox(
-		container.NewGridWrap(buttonSize, stepBtn),
-		offset1,
-		widget.NewLabel("Interval (ms):"), container.NewGridWrap(entrySize, intervalEntry),
-		widget.NewLabel("Birth:"), container.NewGridWrap(entrySize, birthEntry),
-		offset2,
-		widget.NewLabel("Death:"), container.NewGridWrap(entrySize, deathEntry),
-	)
-
-	panel2 := container.NewHBox(labels2)
-
-	//offset15 := container.NewGridWrap(fyne.NewSize(40, 1), canvas.NewRectangle(color.Transparent))
-	controls := container.NewHBox(
-		// container.NewGridWrap(buttonSize, stepBtn),
-		// offset15, offset15, offset15,
-		container.NewGridWrap(buttonSize, autoBtn),
-	)
-	panel3 := container.NewHBox(controls)
-
-	//return container.NewVBox(panel1, panel2, panel3, widget.NewLabel("Cave field will be here"))
-	return container.NewVBox(panel1, panel2, panel3)
+	return container.NewVBox(panel1, panel2)
 }
 
 func newCaveLayout(field fyne.CanvasObject, panels *fyne.Container, status *widget.Label) fyne.CanvasObject {
@@ -101,7 +48,6 @@ func newCaveLayout(field fyne.CanvasObject, panels *fyne.Container, status *widg
 }
 
 // newCaveField создаёт поле для отрисовки пещеры и функцию showCave.
-// Пока showCave умеет рисовать только фон — матрица будет на следующем шаге.
 func newCaveField() (*fyne.Container, func(*model.Cave)) {
 	field := container.NewWithoutLayout()
 	show := func(m *model.Cave) {
@@ -124,4 +70,80 @@ func newCaveField() (*fyne.Container, func(*model.Cave)) {
 	}
 	show(nil)
 	return field, show
+}
+
+func initEntry(rowsEntry, colsEntry, chanceEntry, birthEntry, deathEntry, intervalEntry *widget.Entry) {
+	rowsEntry.SetText("50")
+	rowsEntry.SetPlaceHolder("Rows")
+
+	colsEntry.SetText("50")
+	colsEntry.SetPlaceHolder("Columns")
+
+	chanceEntry.SetText("40")
+	chanceEntry.SetPlaceHolder("Chance %")
+
+	birthEntry.SetText("4")
+	birthEntry.SetPlaceHolder("Birth")
+
+	deathEntry.SetText("3")
+	deathEntry.SetPlaceHolder("Death")
+
+	intervalEntry.SetText("500")
+	intervalEntry.SetPlaceHolder("ms")
+}
+
+func firstRowPanel(stepBtn, generateBtn *widget.Button, rowsEntry, colsEntry, chanceEntry *widget.Entry) *fyne.Container {
+	entrySize := fyne.NewSize(34, 40)
+	buttonSize := fyne.NewSize(105, 40)
+
+	textColor := color.White
+	lblRows := canvas.NewText("Rows:", textColor)
+	lblRows.TextStyle = fyne.TextStyle{Bold: true}
+	lblCols := canvas.NewText("  Cols:", textColor)
+	lblCols.TextStyle = fyne.TextStyle{Bold: true}
+	lblChance := canvas.NewText("Chance, %:", textColor)
+	lblChance.TextStyle = fyne.TextStyle{Bold: true}
+
+	rightInputs := container.NewHBox(
+		lblRows, container.NewGridWrap(entrySize, rowsEntry),
+		lblCols, container.NewGridWrap(entrySize, colsEntry),
+		lblChance, container.NewGridWrap(entrySize, chanceEntry),
+	)
+
+	leftButtons := container.NewHBox(
+		container.NewGridWrap(buttonSize, generateBtn),
+		container.NewGridWrap(buttonSize, stepBtn),
+	)
+
+	return container.NewBorder(
+		nil, nil, leftButtons, rightInputs, layout.NewSpacer(),
+	)
+}
+
+func secondRowPanel(autoBtn *widget.Button, birthEntry, deathEntry, intervalEntry *widget.Entry) *fyne.Container {
+	entrySize := fyne.NewSize(34, 40)
+	entrySizeInterval := fyne.NewSize(42, 40)
+	buttonSize := fyne.NewSize(150, 40)
+
+	textColor := color.White
+	lblBirth := canvas.NewText("Birth:", textColor)
+	lblBirth.TextStyle = fyne.TextStyle{Bold: true}
+	lblDeath := canvas.NewText("        Death:", textColor)
+	lblDeath.TextStyle = fyne.TextStyle{Bold: true}
+	lblInterval := canvas.NewText("Interval, ms:", textColor)
+	lblInterval.TextStyle = fyne.TextStyle{Bold: true}
+
+	rightInputs := container.NewHBox(
+		lblInterval, container.NewGridWrap(entrySizeInterval, intervalEntry),
+		lblBirth, container.NewGridWrap(entrySize, birthEntry),
+		lblDeath, container.NewGridWrap(entrySize, deathEntry),
+	)
+
+	leftButtons := container.NewHBox(
+		container.NewGridWrap(buttonSize, autoBtn),
+	)
+
+	return container.NewBorder(
+		nil, nil, leftButtons, rightInputs, layout.NewSpacer(),
+	)
 }
