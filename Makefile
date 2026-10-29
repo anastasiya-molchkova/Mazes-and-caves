@@ -33,8 +33,7 @@ uninstall:
 	rm -f $(PREFIX)/bin/maze $(PREFIX)/bin/maze.exe
 
 clean:
-	rm -rf build maze-1.0.tar.gz
-	rm -rf build maze-1.0.tar.gz coverage.out
+	rm -rf build maze-1.0.tar.gz coverage.out coverage-core.out
 
 dvi:
 	mkdir -p build/doc
@@ -56,11 +55,14 @@ dist:
 
 # -coverprofile переключает Go в классический режим генерации покрытия и отключает проблемный вызов covdata для пустых пакетов
 tests:
-ifeq ($(UNAME), Darwin)
-	CGO_LDFLAGS="-Wl,-no_warn_duplicate_libraries" go test -coverprofile=coverage.out ./...
-else
-	go test -coverprofile=coverage.out ./...
-endif
+	go test -coverprofile=coverage.out \
+		./internal/api \
+		./internal/creation/caves \
+		./internal/creation/generator \
+		./internal/creation/load \
+		./internal/model \
+		./internal/validate \
+		./internal/visual/render
 
 web:
 	cd web && npm install && npm run build
