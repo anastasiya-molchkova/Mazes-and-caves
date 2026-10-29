@@ -34,12 +34,14 @@ uninstall:
 
 clean:
 	rm -rf build maze-1.0.tar.gz
+	rm -rf build maze-1.0.tar.gz coverage.out
 
 dvi:
 	mkdir -p build/doc
 	echo "=== PROJECT DOCUMENTATION ===" > build/doc/maze_project.txt
 	go doc -all ./internal/model >> build/doc/maze_project.txt
 	go doc -all ./internal/creation/generator >> build/doc/maze_project.txt
+	go doc -all ./internal/creation/caves >> build/doc/maze_project.txt
 	go doc -all ./internal/creation/load >> build/doc/maze_project.txt
 	go doc -all ./internal/creation/save >> build/doc/maze_project.txt
 	go doc -all ./internal/validate >> build/doc/maze_project.txt

@@ -1,3 +1,4 @@
+// Package caves generates initial random caves and uses a cellular automaton to get caves look like real.
 package caves
 
 import (
@@ -17,7 +18,7 @@ func criteriaIsOk(criteria int) bool {
 
 // CaveBirth is random first creation of a cave.
 // It validates cave sizes and cell chance to be initialized as alive.
-func CaveBirth(rows int, cols int, chance int) (*model.Cave, error) {
+func CaveBirth(rows, cols, chance int) (*model.Cave, error) {
 
 	err := model.CheckSizes(rows, cols)
 	if err != nil {
@@ -39,7 +40,7 @@ func CaveBirth(rows int, cols int, chance int) (*model.Cave, error) {
 	return cave, nil
 }
 
-// ValidateCriterias function returns error if at least one of two death and birth criterias is invalid.
+// ValidateCriterias returns an error if at least one of two death and birth criterias is invalid.
 func validateCriterias(death, birth int) error {
 	if !criteriaIsOk(death) || !criteriaIsOk(birth) {
 		return fmt.Errorf("invalid death or birth criterias, should be from %d to %d", model.MinLimit, model.MaxLimit)
@@ -61,7 +62,7 @@ func NextGeneration(curr *model.Cave, deathLimit, birthLimit int) (*model.Cave, 
 	cols := newCave.Cols
 	for row := range rows {
 		for col := range cols {
-			aliveNeighbCount := aliveNeighbours(curr, row, col)
+			aliveNeighbCount := aliveNeighbors(curr, row, col)
 			currCell := curr.Cells[row][col]
 			if currCell {
 				newCave.Cells[row][col] = (aliveNeighbCount >= deathLimit)
@@ -73,8 +74,8 @@ func NextGeneration(curr *model.Cave, deathLimit, birthLimit int) (*model.Cave, 
 	return newCave, nil
 }
 
-// aliveNeighbours counts alive neighbours for cell[row][col] in the cave, assuming that outside cells are alive
-func aliveNeighbours(cave *model.Cave, row, col int) int {
+// aliveNeighbors counts alive neighbours for cell[row][col] in the cave, assuming that outside cells are alive
+func aliveNeighbors(cave *model.Cave, row, col int) int {
 	res := 0
 	for i := row - 1; i <= row+1; i++ {
 		for j := col - 1; j <= col+1; j++ {

@@ -14,7 +14,7 @@ import (
 func Save(path string, maze *model.Maze) error {
 	f, err := os.Create(path)
 	if err != nil {
-		return fmt.Errorf("Unable to create file %s: %w", path, err)
+		return fmt.Errorf("unable to create file %s: %w", path, err)
 	}
 	if err := Encode(f, maze); err != nil {
 		f.Close()
@@ -55,12 +55,12 @@ func writeBoardMatrix(w io.Writer, matrix [][]bool) error {
 func Encode(w io.Writer, maze *model.Maze) error {
 	// первая строка - кол-во строк кол-во столбцов
 	if _, err := fmt.Fprintf(w, "%d %d\n", maze.Rows, maze.Cols); err != nil {
-		return fmt.Errorf("Error %w during writing rows and columns values", err)
+		return fmt.Errorf("error %w during writing rows and columns values", err)
 	}
 
 	// заносим значения правых границ
 	if err := writeBoardMatrix(w, maze.Right); err != nil {
-		return fmt.Errorf("Failed to write right borders: %w", err)
+		return fmt.Errorf("failed to write right borders: %w", err)
 	}
 
 	if _, err := fmt.Fprint(w, "\n"); err != nil {
@@ -69,7 +69,7 @@ func Encode(w io.Writer, maze *model.Maze) error {
 
 	// заносим значения нижних границ
 	if err := writeBoardMatrix(w, maze.Down); err != nil {
-		return fmt.Errorf("Failed to write bottom borders: %w", err)
+		return fmt.Errorf("failed to write bottom borders: %w", err)
 	}
 	return nil
 }

@@ -2,9 +2,6 @@ package ui
 
 import (
 	"fmt"
-	"maze/internal/creation/caves"
-	"maze/internal/creation/load"
-	"maze/internal/model"
 	"strconv"
 	"time"
 
@@ -12,10 +9,13 @@ import (
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/storage"
 	"fyne.io/fyne/v2/widget"
+
+	"maze/internal/creation/caves"
+	"maze/internal/creation/load"
+	"maze/internal/model"
 )
 
-// onCaveLoad — обработчик кнопки "Load cave".
-// onCaveLoad — обработчик кнопки "Load cave": диалог файла → парсинг → отрисовка.
+// onCaveLoad opens a file dialog, loads a cave, and displays it.
 func onCaveLoad(w fyne.Window, status *widget.Label, st *caveState) {
 	d := dialog.NewFileOpen(func(f fyne.URIReadCloser, err error) {
 		if err != nil {
@@ -42,7 +42,7 @@ func onCaveLoad(w fyne.Window, status *widget.Label, st *caveState) {
 	d.Resize(fyne.NewSize(700, 540))
 }
 
-// newCaveGenerate кнопка "New state".
+// newCaveGenerate creates the button for generating an initial cave.
 func newCaveGenerate(status *widget.Label, state *caveState, rowsEntry *widget.Entry, colsEntry *widget.Entry, chanceEntry *widget.Entry) *widget.Button {
 	return widget.NewButton("New state", func() {
 		rows, err := strconv.Atoi(rowsEntry.Text)
@@ -57,7 +57,7 @@ func newCaveGenerate(status *widget.Label, state *caveState, rowsEntry *widget.E
 		}
 		chance, err := strconv.Atoi(chanceEntry.Text)
 		if err != nil {
-			status.SetText("Incorrect chance, must be percent from 1 to 100")
+			status.SetText("Incorrect chance, must be percent from 0 to 100")
 			return
 		}
 
@@ -72,7 +72,7 @@ func newCaveGenerate(status *widget.Label, state *caveState, rowsEntry *widget.E
 	})
 }
 
-// caveStepButton — обработчик кнопки "Next step".
+// caveStepButton creates the button for advancing the cave by one generation.
 func caveStepButton(status *widget.Label, state *caveState, deathEntry *widget.Entry, birthEntry *widget.Entry) *widget.Button {
 	return widget.NewButton("Next step", func() {
 		if state.currentCave == nil {
@@ -101,62 +101,19 @@ func caveStepButton(status *widget.Label, state *caveState, deathEntry *widget.E
 	})
 }
 
-// caveAutoButton — обработчик кнопки "Automatic work".
+// caveAutoButton creates the button for automatic cave generation.
 func caveAutoButton(status *widget.Label, state *caveState, deathEntry *widget.Entry, birthEntry *widget.Entry, msEntry *widget.Entry) *widget.Button {
 	return widget.NewButton("Automatic work", func() {
 		if state.currentCave == nil {
 			status.SetText("Load or generate a cave first")
 			return
 		}
-		deathLimit, err := strconv.Atoi(deathEntry.Text)
+		deathLimit, birthLimit, interval, err := getAutoParams(deathEntry, birthEntry, msEntry)
 		if err != nil {
-			status.SetText("Incorrect limit, must be natural number")
+			status.SetText(err.Error())
 			return
 		}
-		birthLimit, err := strconv.Atoi(birthEntry.Text)
-		if err != nil {
-			status.SetText("Incorrect limit, must be natural number")
-			return
-		}
-		ms, err := strconv.Atoi(msEntry.Text)
-		if err != nil {
-			status.SetText("Incorrect time interval, must be natural number")
-			return
-		}
-
-		proceed := true
-		stepCounter := 1
-		go func() {
-			resCave := state.currentCave
-
-			for proceed {
-				nextCave, err := caves.NextGeneration(resCave, deathLimit, birthLimit)
-				if err != nil {
-					fyne.Do(func() {
-						status.SetText(err.Error())
-					})
-					return
-				}
-
-				unchanged := cavesAreEqual(nextCave, resCave)
-				resCave = nextCave
-
-				fyne.Do(func() {
-					state.currentCave = resCave
-					state.showCave(resCave)
-					status.SetText(fmt.Sprintf("Step %d of automatic cave generation passed", stepCounter))
-					stepCounter++
-				})
-
-				if unchanged {
-					proceed = false
-				}
-				time.Sleep(time.Duration(ms) * time.Millisecond)
-			}
-			fyne.Do(func() {
-				status.SetText("Automatic cave generation finished successfully")
-			})
-		}()
+		go cellularAutomaton(status, state, deathLimit, birthLimit, interval)
 	})
 }
 
@@ -169,4 +126,55 @@ func cavesAreEqual(cave1, cave2 *model.Cave) bool {
 		}
 	}
 	return true
+}
+
+func getAutoParams(deathEntry *widget.Entry, birthEntry *widget.Entry, msEntry *widget.Entry) (int, int, time.Duration, error) {
+	deathLimit, err := strconv.Atoi(deathEntry.Text)
+	if err != nil {
+		return 0, 0, 0, fmt.Errorf("invalid death limit")
+	}
+	birthLimit, err := strconv.Atoi(birthEntry.Text)
+	if err != nil {
+		return 0, 0, 0, fmt.Errorf("invalid birth limit")
+	}
+	ms, err := strconv.Atoi(msEntry.Text)
+	if err != nil || ms < 0 {
+		return 0, 0, 0, fmt.Errorf(
+			"time interval must be a natural number",
+		)
+	}
+	return deathLimit, birthLimit, time.Duration(ms) * time.Millisecond, nil
+}
+
+func cellularAutomaton(status *widget.Label, state *caveState, deathLimit, birthLimit int, ms time.Duration) {
+	resCave := state.currentCave
+	proceed := true
+	stepCounter := 1
+	for proceed {
+		nextCave, err := caves.NextGeneration(resCave, deathLimit, birthLimit)
+		if err != nil {
+			fyne.Do(func() {
+				status.SetText(err.Error())
+			})
+			return
+		}
+
+		unchanged := cavesAreEqual(nextCave, resCave)
+		resCave = nextCave
+
+		fyne.Do(func() {
+			state.currentCave = resCave
+			state.showCave(resCave)
+			status.SetText(fmt.Sprintf("Step %d of automatic cave generation passed", stepCounter))
+			stepCounter++
+		})
+
+		if unchanged {
+			proceed = false
+		}
+		time.Sleep(ms)
+	}
+	fyne.Do(func() {
+		status.SetText("Automatic cave generation finished successfully")
+	})
 }
