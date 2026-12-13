@@ -45,7 +45,7 @@ type caveState struct {
 
 // Run creates and displays the Maze application window.
 func Run() {
-	a := app.NewWithID("school21.maze")
+	a := app.NewWithID("beedlesh.maze")
 	a.Settings().SetTheme(theme.DarkTheme())
 
 	w := a.NewWindow("Maze")
